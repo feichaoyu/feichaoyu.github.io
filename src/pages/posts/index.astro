@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import NightDeskScene from '@/components/NightDeskScene.astro';
 import { SITE } from '@/data/site';
 
 const posts = (await getCollection('posts')).sort(
@@ -35,7 +34,6 @@ function formatMonthDay(date: Date): string {
 >
   <main class="posts-page container">
     <header class="page-head">
-      <NightDeskScene variant="banner" />
       <div class="page-head__meta">
         <h1>文章</h1>
         <p>写给未来的代码 · 共 {posts.length} 篇技术笔记</p>
@@ -155,7 +153,7 @@ function formatMonthDay(date: Date): string {
   }
 
   .page-head__meta {
-    margin: 1.5rem 0 1.4rem;
+    margin: 0.4rem 0 1.5rem;
     display: flex;
     align-items: baseline;
     justify-content: space-between;

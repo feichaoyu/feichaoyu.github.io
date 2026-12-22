@@ -30,96 +30,6 @@ const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 
 >
   <main class="courses-page container">
     <header class="page-head">
-      <div class="course-banner-scene" aria-hidden="true">
-        <svg viewBox="0 0 1120 340" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="courseBannerBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#111b2e" />
-              <stop offset="100%" stop-color="#1c2c4a" />
-            </linearGradient>
-            <radialGradient id="courseBannerGlow" cx="50%" cy="42%" r="48%">
-              <stop offset="0%" stop-color="#7fa7d1" stop-opacity="0.2" />
-              <stop offset="100%" stop-color="#7fa7d1" stop-opacity="0" />
-            </radialGradient>
-            <pattern id="courseBannerDots" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="0.9" fill="#9fb9d6" fill-opacity="0.2" />
-            </pattern>
-          </defs>
-
-          <rect width="1120" height="340" fill="url(#courseBannerBg)" />
-          <rect width="1120" height="340" fill="url(#courseBannerDots)" />
-          <circle cx="560" cy="170" r="340" fill="url(#courseBannerGlow)" />
-
-          <!-- Left learning path graph -->
-          <g transform="translate(88, 72)" font-family="JetBrains Mono, monospace">
-            <rect width="232" height="196" rx="10" fill="#132038" stroke="#7fa7d1" stroke-opacity="0.32" stroke-width="1.4" />
-            <text x="16" y="24" font-size="9.5" fill="#8ea4c0">LEARNING PATH</text>
-            <path d="M 42 74 L 96 74 L 136 116 L 194 116" fill="none" stroke="#7fa7d1" stroke-opacity="0.55" stroke-width="1.6" />
-            <path d="M 96 74 L 136 58 L 194 58" fill="none" stroke="#f0a98c" stroke-opacity="0.72" stroke-width="1.6" />
-            <path d="M 136 116 L 164 148 L 194 148" fill="none" stroke="#8bb59a" stroke-opacity="0.65" stroke-width="1.6" />
-            <circle cx="42" cy="74" r="9" fill="#1e3152" stroke="#9ec0e0" stroke-width="1.5" />
-            <circle cx="96" cy="74" r="10" fill="#1e3152" stroke="#f0a98c" stroke-width="1.8" />
-            <circle cx="194" cy="58" r="8" fill="#1e3152" stroke="#f0a98c" stroke-width="1.5" />
-            <circle cx="194" cy="116" r="8" fill="#1e3152" stroke="#7fa7d1" stroke-width="1.5" />
-            <circle cx="194" cy="148" r="8" fill="#1e3152" stroke="#8bb59a" stroke-width="1.5" />
-            <text x="16" y="180" font-size="8.5" fill="#6f87a6">tracks: {courses.length} · lessons: {totalLessons}</text>
-          </g>
-
-          <!-- Center syllabus terminal -->
-          <g transform="translate(362, 56)">
-            <rect width="396" height="228" rx="12" fill="#0c1424" stroke="#7fa7d1" stroke-opacity="0.52" stroke-width="1.8" />
-            <line x1="0" y1="30" x2="396" y2="30" stroke="#7fa7d1" stroke-opacity="0.22" />
-            <circle cx="18" cy="15" r="3.5" fill="#d97757" />
-            <circle cx="32" cy="15" r="3.5" fill="#c99749" />
-            <circle cx="46" cy="15" r="3.5" fill="#678772" />
-            <text x="68" y="19" font-family="JetBrains Mono, monospace" font-size="10" fill="#9eb4cf">CY@notes:~/courses</text>
-
-            <g font-family="JetBrains Mono, monospace" font-size="9.5">
-              <text x="26" y="64" fill="#f0a98c">01</text>
-              <line x1="52" y1="60" x2="262" y2="60" stroke="#9ec0e0" stroke-width="5" stroke-linecap="round" />
-              <line x1="276" y1="60" x2="344" y2="60" stroke="#8bb59a" stroke-width="5" stroke-linecap="round" />
-
-              <text x="26" y="100" fill="#f0a98c">02</text>
-              <line x1="52" y1="96" x2="218" y2="96" stroke="#d9e2ef" stroke-opacity="0.75" stroke-width="5" stroke-linecap="round" />
-              <line x1="232" y1="96" x2="318" y2="96" stroke="#f0a98c" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round" />
-
-              <text x="26" y="136" fill="#f0a98c">03</text>
-              <line x1="52" y1="132" x2="288" y2="132" stroke="#9ec0e0" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round" />
-              <line x1="302" y1="132" x2="352" y2="132" stroke="#c99749" stroke-width="5" stroke-linecap="round" />
-
-              <text x="26" y="172" fill="#f0a98c">04</text>
-              <line x1="52" y1="168" x2="244" y2="168" stroke="#8bb59a" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round" />
-              <line x1="258" y1="168" x2="328" y2="168" stroke="#d9e2ef" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round" />
-            </g>
-            <line x1="26" y1="198" x2="368" y2="198" stroke="#7fa7d1" stroke-opacity="0.2" stroke-dasharray="4 4" />
-          </g>
-
-          <!-- Right module checklist card -->
-          <g transform="translate(800, 72)" font-family="JetBrains Mono, monospace">
-            <rect width="232" height="196" rx="10" fill="#132038" stroke="#7fa7d1" stroke-opacity="0.32" stroke-width="1.4" />
-            <text x="16" y="24" font-size="9.5" fill="#8bb59a">SYLLABUS INDEX</text>
-            <g transform="translate(16, 48)">
-              <rect width="200" height="22" rx="4" fill="#1b2c4c" />
-              <rect width="6" height="22" rx="3" fill="#d97757" />
-              <text x="16" y="14" font-size="8.5" fill="#dce5f2">M01 · Agent Runtime</text>
-            </g>
-            <g transform="translate(16, 82)">
-              <rect width="200" height="22" rx="4" fill="#1b2c4c" />
-              <rect width="6" height="22" rx="3" fill="#56789e" />
-              <text x="16" y="14" font-size="8.5" fill="#dce5f2">M02 · Retrieval &amp; Eval</text>
-            </g>
-            <g transform="translate(16, 116)">
-              <rect width="200" height="22" rx="4" fill="#1b2c4c" />
-              <rect width="6" height="22" rx="3" fill="#678772" />
-              <text x="16" y="14" font-size="8.5" fill="#dce5f2">M03 · Backend Guards</text>
-            </g>
-            <text x="16" y="172" font-size="8.5" fill="#9ec0e0">mode: structured · self-paced</text>
-          </g>
-
-          <line x1="0" y1="306" x2="1120" y2="306" stroke="#7fa7d1" stroke-opacity="0.22" />
-        </svg>
-      </div>
-
       <div class="page-head__meta">
         <h1>课程</h1>
         <p>把零散笔记串成系统化的知识路径 · 共 {courses.length} 门课程 · {totalLessons} 讲</p>
@@ -247,26 +157,8 @@ const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 
     max-width: 920px;
   }
 
-  .course-banner-scene {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--rule);
-    background: #111b2e;
-    width: 100%;
-    aspect-ratio: 1120 / 340;
-    min-height: 180px;
-    max-height: 280px;
-    box-shadow: 0 16px 40px rgba(15, 22, 36, 0.16);
-  }
-
-  .course-banner-scene svg {
-    width: 100%;
-    height: 100%;
-  }
-
   .page-head__meta {
-    margin: 1.5rem 0 1.4rem;
+    margin: 0.4rem 0 1.5rem;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
