@@ -1,0 +1,149 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CodeEnhance from '@/components/CodeEnhance.astro';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout
+  title={`${project.data.title} · 项目 · ${SITE.name}`}
+  description={project.data.summary}
+  pageTheme="night"
+  activeNav="projects"
+  backHref="/projects/"
+  backLabel="回到项目"
+  footerHref="/projects/"
+  footerLabel="回到全部项目"
+>
+  <main class="project-detail container">
+    <header class="pd-hero" style={`--accent: ${project.data.accent};`}>
+      <div class="pd-meta">
+        <span>{project.data.year}</span>
+        <span aria-hidden="true">·</span>
+        <span>{project.data.role}</span>
+        <span aria-hidden="true">·</span>
+        <span>{project.data.status}</span>
+      </div>
+      <h1>{project.data.title}</h1>
+      <p class="pd-sub">{project.data.subtitle}</p>
+      <p class="pd-summary">{project.data.summary}</p>
+      <div class="pd-actions">
+        <div class="pd-stack">
+          {project.data.stack.map((tech) => (
+            <span class="tag-chip">{tech}</span>
+          ))}
+        </div>
+        {project.data.repoUrl && (
+          <a
+            href={project.data.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pd-repo-btn"
+          >
+            查看 GitHub 仓库 →
+          </a>
+        )}
+      </div>
+    </header>
+
+    <article class="prose pd-body">
+      <Content />
+    </article>
+  </main>
+
+  <CodeEnhance />
+</BaseLayout>
+
+<style>
+  .project-detail {
+    padding-top: 5.8rem;
+    padding-bottom: 2rem;
+    max-width: 780px;
+  }
+
+  .pd-hero {
+    padding: clamp(1.8rem, 4vw, 2.8rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(241, 238, 230, 0.14);
+    background:
+      radial-gradient(70% 80% at 88% 10%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 68%),
+      #17233b;
+    margin-bottom: 2.5rem;
+  }
+
+  .pd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #9ba8bd;
+    margin-bottom: 0.85rem;
+  }
+
+  .pd-hero h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4.2vw, 2.75rem);
+    color: #f6f3ec;
+  }
+
+  .pd-sub {
+    margin: 0.35rem 0 0;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    color: var(--clay-text);
+  }
+
+  .pd-summary {
+    margin: 1rem 0 1.4rem;
+    font-family: var(--sans);
+    font-size: 0.96rem;
+    line-height: 1.75;
+    color: #c2cad8;
+  }
+
+  .pd-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .pd-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .pd-repo-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.46rem 1.05rem;
+    border-radius: 999px;
+    background: #f1eee6;
+    color: #141f36;
+    font-family: var(--sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .pd-repo-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+</style>

@@ -1,0 +1,274 @@
+---
+import { SITE } from '@/data/site';
+
+interface Props {
+  variant?: 'hero' | 'card';
+  label?: string;
+}
+
+const { variant = 'hero', label } = Astro.props;
+---
+
+{variant === 'hero' ? (
+  <div class="hero-scene" aria-label={SITE.title}>
+    <svg
+      class="hero-svg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a8bdd0" />
+          <stop offset="56%" stop-color="#cad7df" />
+          <stop offset="100%" stop-color="#e8e5d8" />
+        </linearGradient>
+        <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff8ea" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#fff8ea" stop-opacity="0" />
+        </linearGradient>
+        <pattern id="bpGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#3c5670" stroke-opacity="0.09" stroke-width="1" />
+        </pattern>
+        <pattern id="hatchSoft" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+          <line x1="0" y1="0" x2="0" y2="10" stroke="#2c3e4f" stroke-opacity="0.08" stroke-width="1.2" />
+        </pattern>
+        <pattern id="hatchHill" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#2c4a38" stroke-opacity="0.1" stroke-width="1.3" />
+        </pattern>
+      </defs>
+
+      <!-- Sky backdrop & faint blueprint grid -->
+      <rect width="1440" height="900" fill="url(#skyGrad)" />
+      <rect width="1440" height="900" fill="url(#bpGrid)" />
+
+      <!-- Soft engineering construction arcs & ticks -->
+      <g stroke="#3c5670" stroke-opacity="0.18" fill="none" stroke-width="1">
+        <circle cx="720" cy="400" r="310" stroke-dasharray="5 9" />
+        <circle cx="720" cy="400" r="460" stroke-dasharray="2 12" />
+        <line x1="160" y1="400" x2="1280" y2="400" stroke-dasharray="6 10" />
+        <line x1="720" y1="90" x2="720" y2="760" stroke-dasharray="6 10" />
+        <!-- Corner registration marks -->
+        <path d="M 70 110 L 104 110 M 87 93 L 87 127" />
+        <path d="M 1336 110 L 1370 110 M 1353 93 L 1353 127" />
+        <path d="M 70 790 L 104 790 M 87 773 L 87 807" />
+        <path d="M 1336 790 L 1370 790 M 1353 773 L 1353 807" />
+      </g>
+
+      <!-- Geometric sun halo -->
+      <circle cx="1090" cy="215" r="145" fill="url(#sunGlow)" />
+      <circle cx="1090" cy="215" r="56" fill="#faf5e6" fill-opacity="0.72" stroke="#d97757" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="4 6" />
+
+      <!-- Minimal hatched clouds -->
+      <g>
+        <path d="M 210 218 Q 210 182 252 182 Q 268 148 312 152 Q 354 148 368 184 Q 406 184 406 218 Z" fill="#f7f5ef" fill-opacity="0.74" stroke="#56789e" stroke-opacity="0.22" stroke-width="1.2" />
+        <path d="M 210 218 Q 210 182 252 182 Q 268 148 312 152 Q 354 148 368 184 Q 406 184 406 218 Z" fill="url(#hatchSoft)" />
+        <path d="M 935 282 Q 935 256 966 256 Q 982 232 1018 236 Q 1054 234 1068 258 Q 1096 258 1096 282 Z" fill="#f7f5ef" fill-opacity="0.68" stroke="#56789e" stroke-opacity="0.2" stroke-width="1.2" />
+      </g>
+
+      <!-- Minimal birds (tiny V vectors) -->
+      <g stroke="#2f3f52" stroke-opacity="0.45" stroke-width="1.8" fill="none" stroke-linecap="round">
+        <path d="M 1010 326 Q 1022 315 1034 326 Q 1046 315 1058 326" />
+        <path d="M 1076 350 Q 1085 342 1094 350 Q 1103 342 1112 350" />
+        <path d="M 280 342 Q 290 334 300 342 Q 310 334 320 342" />
+      </g>
+
+      <!-- Distant geometric ridge -->
+      <path d="M 0 650 L 180 510 L 340 595 L 540 485 L 760 590 L 960 500 L 1180 570 L 1440 490 L 1440 900 L 0 900 Z" fill="#8ca2b0" fill-opacity="0.34" stroke="#4d687d" stroke-opacity="0.26" stroke-width="1.2" />
+
+      <!-- Rolling sage hills -->
+      <path d="M 0 675 Q 320 605 640 660 T 1440 635 L 1440 900 L 0 900 Z" fill="#8ea788" fill-opacity="0.58" />
+      <path d="M 0 675 Q 320 605 640 660 T 1440 635 L 1440 900 L 0 900 Z" fill="url(#hatchHill)" />
+      <path d="M 0 742 Q 380 688 760 738 T 1440 712 L 1440 900 L 0 900 Z" fill="#6f8b6c" fill-opacity="0.62" />
+      <path d="M 0 808 Q 480 778 960 812 T 1440 792 L 1440 900 L 0 900 Z" fill="#51694f" fill-opacity="0.66" />
+
+      <!-- Geometric tree & subtle node graph line -->
+      <g transform="translate(215, 535)">
+        <line x1="60" y1="115" x2="60" y2="215" stroke="#5b493c" stroke-width="7" stroke-linecap="round" />
+        <circle cx="60" cy="70" r="56" fill="#77986d" fill-opacity="0.88" stroke="#405c3c" stroke-opacity="0.4" stroke-width="1.4" />
+        <circle cx="60" cy="70" r="56" fill="url(#hatchHill)" />
+        <circle cx="28" cy="96" r="34" fill="#82a377" fill-opacity="0.82" />
+        <circle cx="94" cy="94" r="32" fill="#6b8d62" fill-opacity="0.82" />
+      </g>
+
+      <!-- Architectural window frame silhouette & light beam -->
+      <g>
+        <polygon points="555,148 885,148 885,688 555,688" fill="#f7f5ee" fill-opacity="0.22" stroke="#faf8f2" stroke-opacity="0.58" stroke-width="3" />
+        <line x1="720" y1="148" x2="720" y2="688" stroke="#faf8f2" stroke-opacity="0.52" stroke-width="3" />
+        <line x1="555" y1="426" x2="885" y2="426" stroke="#faf8f2" stroke-opacity="0.52" stroke-width="3" />
+        <polygon points="555,688 885,688 1035,880 410,880" fill="#fffaf0" fill-opacity="0.16" />
+      </g>
+
+      <!-- Small engineering coordinate annotations -->
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="#3c5670" fill-opacity="0.45">
+        <text x="112" y="114">SYS.DAY / 01</text>
+        <text x="1225" y="114">BACKEND · AI</text>
+        <text x="112" y="794">feichaoyu.github.io</text>
+        <text x="1256" y="794">ASTRO v5</text>
+      </g>
+    </svg>
+
+    <div class="hero-overlay">
+      <p class="hero-eyebrow">BACKEND &amp; AI ENGINEERING LOG</p>
+      <h1 class="hero-title">
+        <span>{SITE.taglineLine1}</span>
+        <span>{SITE.taglineLine2}</span>
+      </h1>
+      <a href="#about-section" class="hero-scroll-hint">
+        <span>向下滚动</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M6 13l6 6 6-6" />
+        </svg>
+      </a>
+    </div>
+  </div>
+) : (
+  <div class="scene-card">
+    <svg viewBox="0 0 560 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyCardGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9fb6ca" />
+          <stop offset="62%" stop-color="#cdd9df" />
+          <stop offset="100%" stop-color="#eae7db" />
+        </linearGradient>
+        <pattern id="bpCardGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#3c5670" stroke-opacity="0.1" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="560" height="440" fill="url(#skyCardGrad)" />
+      <rect width="560" height="440" fill="url(#bpCardGrid)" />
+      <circle cx="420" cy="110" r="68" fill="#faf5e6" fill-opacity="0.58" />
+      <circle cx="280" cy="210" r="145" fill="none" stroke="#3c5670" stroke-opacity="0.2" stroke-dasharray="4 7" />
+      <path d="M 0 300 L 120 220 L 240 278 L 365 205 L 560 285 L 560 440 L 0 440 Z" fill="#8ca2b0" fill-opacity="0.38" />
+      <path d="M 0 330 Q 170 286 330 326 T 560 308 L 560 440 L 0 440 Z" fill="#86a280" fill-opacity="0.65" />
+      <path d="M 0 378 Q 210 350 380 380 T 560 364 L 560 440 L 0 440 Z" fill="#5d7859" fill-opacity="0.7" />
+      <!-- Window frame -->
+      <rect x="195" y="72" width="170" height="240" fill="#faf8f2" fill-opacity="0.24" stroke="#faf8f2" stroke-opacity="0.65" stroke-width="2.5" />
+      <line x1="280" y1="72" x2="280" y2="312" stroke="#faf8f2" stroke-opacity="0.6" stroke-width="2.5" />
+      <line x1="195" y1="195" x2="365" y2="195" stroke="#faf8f2" stroke-opacity="0.6" stroke-width="2.5" />
+      <!-- Small tree -->
+      <line x1="108" y1="278" x2="108" y2="355" stroke="#5b493c" stroke-width="5" stroke-linecap="round" />
+      <circle cx="108" cy="252" r="34" fill="#6f9165" fill-opacity="0.9" />
+      <!-- Geometric birds -->
+      <path d="M 380 154 Q 388 147 396 154 Q 404 147 412 154" fill="none" stroke="#2f3f52" stroke-opacity="0.48" stroke-width="1.5" />
+    </svg>
+    {label && <span class="scene-card__badge">{label}</span>}
+  </div>
+)}
+
+<style>
+  .hero-scene {
+    position: relative;
+    width: 100%;
+    height: min(100svh, 920px);
+    min-height: 600px;
+    overflow: hidden;
+    background: #b9cad6;
+  }
+
+  .hero-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5.5rem 1.5rem 3.5rem;
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.22em;
+    color: #2f3f50;
+    opacity: 0.72;
+    margin: 0 0 1.25rem;
+  }
+
+  .hero-title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22em;
+    font-family: var(--brush);
+    font-weight: 400;
+    font-size: clamp(2.65rem, 6.4vw, 4.9rem);
+    line-height: 1.24;
+    letter-spacing: 0.06em;
+    color: #241f1c;
+    text-shadow: 0 2px 24px rgba(250, 249, 245, 0.55);
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: clamp(1.8rem, 5vh, 3.2rem);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.32rem;
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    letter-spacing: 0.1em;
+    color: rgba(250, 249, 245, 0.92);
+    text-decoration: none;
+    text-shadow: 0 1px 8px rgba(20, 24, 20, 0.35);
+    pointer-events: auto;
+    animation: floatDown 2.6s ease-in-out infinite;
+  }
+
+  @keyframes floatDown {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll-hint {
+      animation: none;
+    }
+  }
+
+  .scene-card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    box-shadow: 0 16px 42px rgba(20, 20, 19, 0.09);
+    aspect-ratio: 5 / 4;
+    width: 100%;
+    background: #c8d6de;
+  }
+
+  .scene-card svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .scene-card__badge {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0.28rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(20, 20, 19, 0.48);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #faf9f5;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+</style>

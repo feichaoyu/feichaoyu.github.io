@@ -1,0 +1,230 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import CodeEnhance from '@/components/CodeEnhance.astro';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+      nextPost: idx > 0 ? posts[idx - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMonth() + 1}月${post.data.pubDate.getDate()}日`;
+---
+
+<BaseLayout
+  title={`${post.data.title} · ${SITE.name}`}
+  description={post.data.description}
+  activeNav="posts"
+  backHref="/posts/"
+  backLabel="回到文章"
+  footerHref="/posts/"
+  footerLabel="回到全部文章"
+>
+  <main class="post-page container">
+    <div class="post-layout">
+      <article class="post-article">
+        <header class="post-header">
+          <div class="post-meta">
+            <time datetime={post.data.pubDate.toISOString()}>{dateStr}</time>
+            {post.data.readingTime && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>约 {post.data.readingTime}</span>
+              </>
+            )}
+          </div>
+          <h1 class="post-title">{post.data.title}</h1>
+          <p class="post-desc">{post.data.description}</p>
+          {post.data.tags.length > 0 && (
+            <div class="post-tags">
+              {post.data.tags.map((tag) => (
+                <a href={`/posts/?tag=${encodeURIComponent(tag)}`} class="tag-chip">
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </header>
+
+        <div class="post-toc-inline">
+          <TableOfContents headings={headings} />
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <nav class="post-pager" aria-label="上下篇导航">
+          <div>
+            {prevPost && (
+              <a href={`/posts/${prevPost.id}/`} class="pager-link">
+                <span class="pager-label">← 上一篇</span>
+                <span class="pager-title">{prevPost.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="pager-right">
+            {nextPost && (
+              <a href={`/posts/${nextPost.id}/`} class="pager-link">
+                <span class="pager-label">下一篇 →</span>
+                <span class="pager-title">{nextPost.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      </article>
+
+      <aside class="post-toc-aside">
+        <TableOfContents headings={headings} />
+      </aside>
+    </div>
+  </main>
+
+  <CodeEnhance />
+</BaseLayout>
+
+<style>
+  .post-page {
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) 220px;
+    justify-content: center;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .post-article {
+    min-width: 0;
+  }
+
+  .post-header {
+    padding-bottom: 1.8rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.8rem;
+  }
+
+  .post-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.78rem, 3.6vw, 2.45rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .post-desc {
+    margin: 1rem 0 0;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+
+  .post-tags {
+    margin-top: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .post-toc-inline {
+    display: none;
+  }
+
+  .post-toc-aside {
+    position: sticky;
+    top: 6rem;
+    padding-top: 0.6rem;
+  }
+
+  .post-pager {
+    margin-top: 3.5rem;
+    padding-top: 1.8rem;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .pager-right {
+    text-align: right;
+  }
+
+  .pager-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: var(--ink);
+    transition: color 0.2s ease;
+  }
+
+  .pager-link:hover {
+    color: var(--clay-text);
+  }
+
+  .pager-label {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+
+  .pager-title {
+    font-family: var(--serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1080px) {
+    .post-layout {
+      grid-template-columns: minmax(0, 46rem);
+    }
+
+    .post-toc-aside {
+      display: none;
+    }
+
+    .post-toc-inline {
+      display: block;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .post-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-right {
+      text-align: left;
+    }
+  }
+</style>

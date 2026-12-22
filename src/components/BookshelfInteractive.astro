@@ -1,0 +1,434 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  books: CollectionEntry<'books'>[];
+}
+
+const { books } = Astro.props;
+const dialogId = `book-dialog-${Math.random().toString(36).slice(2, 8)}`;
+
+const bookPayload = books.map((b) => ({
+  slug: b.id,
+  title: b.data.title,
+  author: b.data.author,
+  subtitle: b.data.subtitle,
+  year: b.data.year,
+  category: b.data.category,
+  quote: b.data.quote,
+  spineColor: b.data.spineColor,
+  spineAccent: b.data.spineAccent,
+}));
+---
+
+<div class="bookshelf-wrap" data-bookshelf data-dialog-id={dialogId}>
+  <div class="shelf-stage">
+    <div class="shelf-row" role="list" aria-label="技术书架">
+      {books.map((book) => (
+        <button
+          type="button"
+          class="book-spine"
+          data-book-slug={book.id}
+          role="listitem"
+          aria-label={`翻开《${book.data.title}》读书笔记`}
+          style={`--spine-bg: ${book.data.spineColor}; --spine-fg: ${book.data.spineAccent}; --spine-h: ${book.data.height}px; --spine-w: ${book.data.thickness}px;`}
+        >
+          <span class="book-spine__band"></span>
+          <span class="book-spine__title">{book.data.title}</span>
+          <span class="book-spine__author">{book.data.author}</span>
+        </button>
+      ))}
+      <div class="bookend" aria-hidden="true"></div>
+    </div>
+    <div class="shelf-plank" aria-hidden="true"></div>
+  </div>
+
+  <!-- Double-page open book modal dialog -->
+  <dialog id={dialogId} class="book-modal" aria-label="读书笔记">
+    <div class="book-spread">
+      <button type="button" class="book-close" data-book-close aria-label="合上这本书">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="book-page book-page--left">
+        <div class="book-page__category" data-modal-category></div>
+        <div class="book-page__emblem" aria-hidden="true">
+          <svg width="76" height="76" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="40" cy="40" r="28" stroke-dasharray="4 5" />
+            <rect x="24" y="24" width="32" height="32" rx="4" transform="rotate(15 40 40)" />
+            <circle cx="40" cy="40" r="5" fill="currentColor" opacity="0.55" />
+          </svg>
+        </div>
+        <h3 class="book-page__title" data-modal-title></h3>
+        <p class="book-page__subtitle" data-modal-subtitle></p>
+        <p class="book-page__author" data-modal-author></p>
+      </div>
+
+      <div class="book-ribbon" aria-hidden="true"></div>
+
+      <div class="book-page book-page--right">
+        <span class="book-page__note-tag">读书摘录</span>
+        <blockquote class="book-page__quote" data-modal-quote></blockquote>
+        <a href="/books/" class="text-link book-page__more" data-modal-link>
+          读完整的笔记
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="application/json" data-books-json set:html={JSON.stringify(bookPayload)} />
+</div>
+
+<script>
+  function setupBookshelves() {
+    document.querySelectorAll<HTMLElement>('[data-bookshelf]').forEach((wrap) => {
+      if (wrap.dataset.shelfInit === '1') return;
+      wrap.dataset.shelfInit = '1';
+
+      const jsonEl = wrap.querySelector('script[data-books-json]');
+      const dialogId = wrap.dataset.dialogId;
+      if (!jsonEl || !dialogId) return;
+      const dialog = document.getElementById(dialogId) as HTMLDialogElement | null;
+      if (!dialog) return;
+
+      const books: Array<{
+        slug: string;
+        title: string;
+        author: string;
+        subtitle: string;
+        year: string;
+        category: string;
+        quote: string;
+        spineColor: string;
+        spineAccent: string;
+      }> = JSON.parse(jsonEl.textContent || '[]');
+
+      const titleEl = dialog.querySelector('[data-modal-title]');
+      const subEl = dialog.querySelector('[data-modal-subtitle]');
+      const authorEl = dialog.querySelector('[data-modal-author]');
+      const catEl = dialog.querySelector('[data-modal-category]');
+      const quoteEl = dialog.querySelector('[data-modal-quote]');
+      const linkEl = dialog.querySelector<HTMLAnchorElement>('[data-modal-link]');
+
+      wrap.querySelectorAll<HTMLButtonElement>('[data-book-slug]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const book = books.find((b) => b.slug === btn.dataset.bookSlug);
+          if (!book) return;
+          if (titleEl) titleEl.textContent = book.title;
+          if (subEl) subEl.textContent = book.subtitle;
+          if (authorEl) authorEl.textContent = `${book.author} · ${book.year}`;
+          if (catEl) catEl.textContent = book.category;
+          if (quoteEl) quoteEl.textContent = `“${book.quote}”`;
+          if (linkEl) linkEl.href = `/books/${book.slug}/`;
+          dialog.style.setProperty('--book-accent', book.spineColor);
+          dialog.showModal();
+        });
+      });
+
+      dialog.querySelector('[data-book-close]')?.addEventListener('click', () => {
+        dialog.close();
+      });
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupBookshelves);
+</script>
+
+<style>
+  .bookshelf-wrap {
+    width: 100%;
+  }
+
+  .shelf-stage {
+    position: relative;
+    padding-top: 1.5rem;
+  }
+
+  .shelf-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-inline: clamp(0.6rem, 3vw, 2rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .shelf-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .book-spine {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--spine-w, 48px);
+    height: var(--spine-h, 270px);
+    border: 1px solid rgba(20, 20, 19, 0.25);
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+    background-color: var(--spine-bg);
+    background-image:
+      repeating-linear-gradient(
+        -35deg,
+        rgba(255, 255, 255, 0.05) 0px,
+        rgba(255, 255, 255, 0.05) 1px,
+        transparent 1px,
+        transparent 7px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        transparent 18%,
+        transparent 80%,
+        rgba(0, 0, 0, 0.18) 100%
+      );
+    color: var(--spine-fg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 0.2rem 0.7rem;
+    cursor: pointer;
+    box-shadow: 2px -2px 10px rgba(20, 20, 19, 0.12);
+    transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+  }
+
+  .book-spine:hover,
+  .book-spine:focus-visible {
+    transform: translateY(-14px) rotate(-1.5deg);
+    box-shadow: 4px 8px 22px rgba(20, 20, 19, 0.22);
+    z-index: 3;
+  }
+
+  .book-spine__band {
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.35;
+    border-radius: 1px;
+  }
+
+  .book-spine__title {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: var(--serif);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  .book-spine__author {
+    writing-mode: vertical-rl;
+    font-family: var(--sans);
+    font-size: 0.58rem;
+    opacity: 0.78;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    max-height: 30%;
+    overflow: hidden;
+  }
+
+  .bookend {
+    flex-shrink: 0;
+    width: 16px;
+    height: 82px;
+    margin-left: 4px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(90deg, #9a7454, #7c5b40);
+    border: 1px solid rgba(40, 28, 18, 0.35);
+    border-bottom: 0;
+  }
+
+  .shelf-plank {
+    height: 16px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #cdb79a, #a68b6b);
+    border: 1px solid rgba(60, 44, 28, 0.22);
+    box-shadow:
+      0 8px 20px rgba(40, 30, 18, 0.14),
+      inset 0 2px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  @media (max-width: 600px) {
+    .book-spine {
+      height: calc(var(--spine-h, 270px) * 0.82);
+      width: calc(var(--spine-w, 48px) * 0.9);
+    }
+  }
+
+  /* Open book modal dialog */
+  .book-modal {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: min(740px, calc(100vw - 2rem));
+    max-width: none;
+    margin: auto;
+    overflow: visible;
+  }
+
+  .book-modal::backdrop {
+    background: rgba(15, 20, 30, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .book-spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 14px;
+    background: #f6f2e8;
+    color: #1c1a17;
+    border: 6px solid var(--book-accent, #354b6e);
+    box-shadow: 0 30px 80px rgba(10, 14, 24, 0.42);
+    overflow: hidden;
+    min-height: 390px;
+  }
+
+  .book-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(20, 20, 19, 0.16);
+    background: rgba(250, 249, 245, 0.9);
+    color: #1c1a17;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .book-close:hover {
+    background: #ffffff;
+  }
+
+  .book-ribbon {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #b84b3c, #8f3529);
+    box-shadow: 0 0 10px rgba(20, 20, 19, 0.18);
+    z-index: 2;
+  }
+
+  .book-page {
+    padding: clamp(1.6rem, 3.6vw, 2.6rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .book-page--left {
+    background: linear-gradient(90deg, #f3efe4 0%, #f8f5ec 85%, #e6dfd0 100%);
+    align-items: center;
+    text-align: center;
+    border-right: 1px solid rgba(20, 20, 19, 0.08);
+  }
+
+  .book-page__category {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--book-accent, #354b6e);
+    margin-bottom: 1.1rem;
+  }
+
+  .book-page__emblem {
+    color: var(--book-accent, #354b6e);
+    opacity: 0.45;
+    margin-bottom: 1rem;
+  }
+
+  .book-page__title {
+    margin: 0;
+    font-family: var(--brush);
+    font-weight: 400;
+    font-size: clamp(1.65rem, 3vw, 2.1rem);
+    line-height: 1.25;
+    color: #1c1a17;
+  }
+
+  .book-page__subtitle {
+    margin: 0.4rem 0 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.86rem;
+    color: #6b675e;
+  }
+
+  .book-page__author {
+    margin: 1rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    color: #545049;
+  }
+
+  .book-page--right {
+    background:
+      linear-gradient(90deg, #e7e0d0 0%, #faf7ef 12%, #faf7ef 100%),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 31px,
+        rgba(86, 120, 158, 0.14) 32px
+      );
+    background-blend-mode: multiply;
+    align-items: flex-start;
+    gap: 1.15rem;
+  }
+
+  .book-page__note-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    padding: 0.22rem 0.55rem;
+    border-radius: 4px;
+    background: rgba(217, 119, 87, 0.14);
+    color: #a9502f;
+  }
+
+  .book-page__quote {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    line-height: 1.92;
+    color: #24211d;
+  }
+
+  .book-page__more {
+    margin-top: auto;
+    color: #a9502f;
+  }
+
+  @media (max-width: 640px) {
+    .book-spread {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .book-ribbon {
+      display: none;
+    }
+
+    .book-page--left {
+      border-right: 0;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+      padding-block: 1.8rem 1.4rem;
+    }
+  }
+</style>

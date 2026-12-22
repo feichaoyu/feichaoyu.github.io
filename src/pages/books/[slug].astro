@@ -1,0 +1,168 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const books = await getCollection('books');
+  const posts = await getCollection('posts');
+  return books.map((book) => ({
+    params: { slug: book.id },
+    props: {
+      book,
+      relatedPost: book.data.relatedPostSlug
+        ? posts.find((p) => p.id === book.data.relatedPostSlug) || null
+        : null,
+    },
+  }));
+}
+
+const { book, relatedPost } = Astro.props;
+const { Content } = await render(book);
+---
+
+<BaseLayout
+  title={`《${book.data.title}》 · 读书笔记 · ${SITE.name}`}
+  description={book.data.quote}
+  activeNav="books"
+  backHref="/books/"
+  backLabel="回到书架"
+  footerHref="/books/"
+  footerLabel="回到全部书架"
+>
+  <main class="book-detail container">
+    <header class="bd-header" style={`--spine: ${book.data.spineColor};`}>
+      <div class="bd-spine-mark" aria-hidden="true"></div>
+      <div class="bd-meta">
+        <span>{book.data.category}</span>
+        <span aria-hidden="true">·</span>
+        <span>{book.data.year}</span>
+      </div>
+      <h1>《{book.data.title}》</h1>
+      <p class="bd-sub">{book.data.subtitle}</p>
+      <p class="bd-author">{book.data.author}</p>
+      <blockquote class="bd-quote">“{book.data.quote}”</blockquote>
+    </header>
+
+    <article class="prose">
+      <Content />
+    </article>
+
+    {relatedPost && (
+      <section class="bd-related">
+        <span class="bd-related__label">延伸阅读</span>
+        <a href={`/posts/${relatedPost.id}/`} class="bd-related__card">
+          <strong>{relatedPost.data.title}</strong>
+          <span>{relatedPost.data.description}</span>
+        </a>
+      </section>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  .book-detail {
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+    max-width: 720px;
+  }
+
+  .bd-header {
+    position: relative;
+    padding: 1.8rem 2rem 1.8rem 2.3rem;
+    border-radius: var(--radius-lg);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+
+  .bd-spine-mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: var(--spine);
+  }
+
+  .bd-meta {
+    display: flex;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .bd-header h1 {
+    margin: 0.65rem 0 0;
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 3.8vw, 2.4rem);
+  }
+
+  .bd-sub {
+    margin: 0.3rem 0 0;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .bd-author {
+    margin: 0.55rem 0 1.25rem;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .bd-quote {
+    margin: 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--clay);
+    color: var(--ink);
+    font-size: 1.04rem;
+    line-height: 1.82;
+  }
+
+  .bd-related {
+    margin-top: 3rem;
+    padding-top: 1.8rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .bd-related__label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 0.75rem;
+  }
+
+  .bd-related__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.15rem 1.3rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .bd-related__card:hover {
+    border-color: var(--clay);
+    transform: translateY(-2px);
+  }
+
+  .bd-related__card strong {
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    color: var(--ink);
+  }
+
+  .bd-related__card span {
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+</style>

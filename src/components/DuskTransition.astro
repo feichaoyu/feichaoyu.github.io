@@ -1,0 +1,82 @@
+---
+interface Props {
+  direction: 'to-night' | 'to-day';
+}
+
+const { direction } = Astro.props;
+---
+
+<div class:list={['dusk-transition', `dusk-transition--${direction}`]} aria-hidden="true">
+  {direction === 'to-night' ? (
+    <svg viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="duskSkyToNight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f0eee6" />
+          <stop offset="32%" stop-color="#e3cbbd" />
+          <stop offset="68%" stop-color="#5d5d82" />
+          <stop offset="100%" stop-color="#141f36" />
+        </linearGradient>
+        <pattern id="waveLinesLight" width="28" height="14" patternUnits="userSpaceOnUse">
+          <path d="M 0 7 Q 7 2 14 7 T 28 7" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="1440" height="280" fill="url(#duskSkyToNight)" />
+      <!-- Setting geometric sun -->
+      <circle cx="960" cy="148" r="46" fill="#d97757" fill-opacity="0.86" />
+      <circle cx="960" cy="148" r="64" fill="none" stroke="#faf0e2" stroke-opacity="0.3" stroke-dasharray="4 6" />
+      <!-- Layered wave ridges -->
+      <path d="M 0 142 Q 190 96 380 132 T 760 116 T 1140 136 T 1440 112 L 1440 280 L 0 280 Z" fill="#6f6282" fill-opacity="0.86" />
+      <path d="M 0 142 Q 190 96 380 132 T 760 116 T 1140 136 T 1440 112 L 1440 280 L 0 280 Z" fill="url(#waveLinesLight)" />
+      <path d="M 0 182 Q 240 138 480 176 T 980 158 T 1440 184 L 1440 280 L 0 280 Z" fill="#3a4366" fill-opacity="0.92" />
+      <path d="M 0 222 Q 290 192 580 224 T 1160 208 T 1440 226 L 1440 280 L 0 280 Z" fill="#141f36" />
+      <!-- Tiny early stars -->
+      <g fill="#f1eee6" fill-opacity="0.72">
+        <circle cx="195" cy="105" r="1.4" />
+        <circle cx="640" cy="238" r="1.5" />
+        <circle cx="1220" cy="242" r="1.3" />
+      </g>
+    </svg>
+  ) : (
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dawnSkyToDay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#141f36" />
+          <stop offset="45%" stop-color="#4e5875" />
+          <stop offset="80%" stop-color="#d7b19e" />
+          <stop offset="100%" stop-color="#f0eee6" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="220" fill="url(#dawnSkyToDay)" />
+      <g fill="#f1eee6" fill-opacity="0.65">
+        <circle cx="140" cy="46" r="1.4" />
+        <circle cx="480" cy="68" r="1.2" />
+        <circle cx="1090" cy="52" r="1.5" />
+        <circle cx="1310" cy="76" r="1.1" />
+      </g>
+      <path d="M 0 142 Q 260 100 520 134 T 1060 116 T 1440 138 L 1440 220 L 0 220 Z" fill="#c79e8d" fill-opacity="0.65" />
+      <path d="M 0 176 Q 310 146 620 176 T 1240 158 T 1440 178 L 1440 220 L 0 220 Z" fill="#f0eee6" />
+    </svg>
+  )}
+</div>
+
+<style>
+  .dusk-transition {
+    width: 100%;
+    line-height: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+    margin-bottom: -1px;
+    margin-top: -1px;
+  }
+
+  .dusk-transition svg {
+    width: 100%;
+    height: clamp(130px, 19vw, 240px);
+    display: block;
+  }
+
+  .dusk-transition--to-day svg {
+    height: clamp(110px, 15vw, 190px);
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AboutDeskScene from '@/components/AboutDeskScene.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout
+  title={`关于 · ${SITE.name}`}
+  description="关于 feichaoyu —— 后端与 AI 工程实践者。"
+  activeNav="about"
+  backHref="/"
+  backLabel="回到首页"
+  footerHref="/"
+  footerLabel="回到首页"
+>
+  <main class="about-page container">
+    <AboutDeskScene />
+
+    <section class="about-body">
+      <p class="about-eyebrow">ABOUT</p>
+      <h1>{SITE.displayName}</h1>
+      <p class="about-motto">“{SITE.taglineLine1}，{SITE.taglineLine2}”</p>
+
+      <div class="prose about-prose">
+        <p>
+          我是一名专注 <strong>后端架构</strong> 与 <strong>AI 应用工程</strong> 的开发者。
+          平时大部分时间在和分布式事务、接口稳定性、可观测性日志以及大模型 Agent 工具编排打交道。
+        </p>
+        <p>
+          在工程实践上，我信奉三条朴素的准则：<strong>保持简单（KISS）</strong>、<strong>回归本质（First Principles）</strong>、<strong>以事实为准绳</strong>。
+          能用清晰的数据结构和显式状态机解决的问题，绝不堆砌多余的抽象；面对不确定的模型推理，用确定性的校验、预算和离线评测来兜底。
+        </p>
+        <p>
+          建这个博客的目的很简单：把踩过的坑写成能给未来的自己省时间的笔记，把读过的好书收进一个随时能翻开的小书架。
+        </p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-box">
+          <h2>关注方向</h2>
+          <ul>
+            {SITE.focusAreas.map((area) => (
+              <li>{area}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="about-box">
+          <h2>常用栈</h2>
+          <p class="about-stack-line">
+            <code>Java</code> <code>Spring Boot</code> <code>Python</code> <code>FastAPI</code>
+            <code>Redis</code> <code>MySQL</code> <code>pgvector</code> <code>OpenTelemetry</code>
+            <code>Astro</code>
+          </p>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+            前往 GitHub (@{SITE.name})
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding-top: 5.5rem;
+    padding-bottom: 2rem;
+    max-width: 820px;
+  }
+
+  .about-body {
+    margin-top: 2.6rem;
+    text-align: center;
+  }
+
+  .about-eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--clay-text);
+  }
+
+  .about-body h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.9rem, 3.8vw, 2.5rem);
+  }
+
+  .about-motto {
+    margin: 0.65rem 0 2.2rem;
+    font-family: var(--brush);
+    font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .about-prose {
+    text-align: left;
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+
+  .about-grid {
+    margin-top: 2.6rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    text-align: left;
+  }
+
+  .about-box {
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+  }
+
+  .about-box h2 {
+    margin: 0 0 0.85rem;
+    font-family: var(--serif);
+    font-size: 1.12rem;
+  }
+
+  .about-box ul {
+    margin: 0;
+    padding-left: 1.2em;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.9;
+  }
+
+  .about-stack-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 1.2rem;
+  }
+
+  .about-stack-line code {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    padding: 0.22rem 0.56rem;
+    border-radius: 6px;
+    background: var(--blueprint-soft);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  @media (max-width: 660px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

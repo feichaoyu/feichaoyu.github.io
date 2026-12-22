@@ -1,0 +1,174 @@
+---
+import { SITE } from '@/data/site';
+
+interface Props {
+  activeNav?: 'posts' | 'projects' | 'books' | 'about';
+}
+
+const { activeNav } = Astro.props;
+---
+
+<header class="nav-shell">
+  <nav class="glass-pill nav-pill" aria-label="主导航">
+    <a href="/" class="nav-brand" aria-label="回到首页">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="nav-brand__text">{SITE.name}</span>
+    </a>
+
+    <div class="nav-links" role="list">
+      {SITE.nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={['nav-link', { 'is-active': activeNav === item.key }]}
+          aria-current={activeNav === item.key ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+
+    <button
+      type="button"
+      class="nav-search-btn"
+      data-open-search
+      aria-label="搜索全站 (⌘K)"
+      title="搜索全站 (⌘K)"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <kbd class="nav-search-kbd">⌘K</kbd>
+    </button>
+  </nav>
+</header>
+
+<style>
+  .nav-shell {
+    position: fixed;
+    top: 1rem;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    padding-inline: 1rem;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .nav-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.34rem 0.45rem 0.34rem 0.85rem;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    max-width: 100%;
+  }
+
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 0.25rem 0.55rem 0.25rem 0.1rem;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.12rem;
+    border-left: 1px solid var(--rule);
+    padding-left: 0.38rem;
+    margin-left: 0.1rem;
+  }
+
+  .nav-link {
+    text-decoration: none;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    opacity: 0.78;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .nav-link:hover {
+    opacity: 1;
+    background: var(--glass-active-bg);
+  }
+
+  .nav-link.is-active {
+    opacity: 1;
+    font-weight: 500;
+    background: var(--glass-active-bg);
+  }
+
+  .nav-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    margin-left: 0.2rem;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+  }
+
+  .nav-search-btn:hover {
+    opacity: 1;
+    background: var(--glass-active-bg);
+    border-color: var(--rule-strong);
+  }
+
+  .nav-search-kbd {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    opacity: 0.72;
+  }
+
+  @media (max-width: 540px) {
+    .nav-shell {
+      top: 0.85rem;
+    }
+
+    .nav-pill {
+      padding: 0.3rem 0.36rem 0.3rem 0.68rem;
+      font-size: 0.82rem;
+      gap: 0.2rem;
+    }
+
+    .nav-brand__text {
+      display: none;
+    }
+
+    .nav-brand {
+      padding-right: 0.3rem;
+    }
+
+    .nav-links {
+      padding-left: 0.25rem;
+    }
+
+    .nav-link {
+      padding: 0.24rem 0.5rem;
+    }
+
+    .nav-search-kbd {
+      display: none;
+    }
+
+    .nav-search-btn {
+      padding: 0.3rem 0.48rem;
+      border-color: transparent;
+    }
+  }
+</style>

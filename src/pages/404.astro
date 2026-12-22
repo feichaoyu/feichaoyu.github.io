@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Starfield404Scene from '@/components/Starfield404Scene.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout
+  title={`404 · 页面走丢了 · ${SITE.name}`}
+  pageTheme="night"
+  showFooter={false}
+>
+  <Starfield404Scene />
+
+  <main class="nf-main">
+    <p class="nf-code">HTTP 404</p>
+    <h1>这一页迷失在路由表里了</h1>
+    <p class="nf-sub">也许它被重构了，或者从来没被部署过。</p>
+    <a href="/" class="glass-pill nf-btn">回到首页</a>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf-main {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .nf-code {
+    margin: 0 0 0.7rem;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    letter-spacing: 0.2em;
+    color: var(--clay-text);
+  }
+
+  .nf-main h1 {
+    margin: 0;
+    font-family: var(--brush);
+    font-weight: 400;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    color: #f4f1ea;
+    letter-spacing: 0.05em;
+  }
+
+  .nf-sub {
+    margin: 0.9rem 0 2rem;
+    font-family: var(--sans);
+    color: #a8b2c4;
+  }
+
+  .nf-btn {
+    padding: 0.55rem 1.45rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: #f4f1ea;
+  }
+
+  .nf-btn:hover {
+    transform: translateY(-2px);
+  }
+</style>

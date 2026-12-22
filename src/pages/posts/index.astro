@@ -1,0 +1,362 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NightDeskScene from '@/components/NightDeskScene.astro';
+import { SITE } from '@/data/site';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+// Group by year descending
+const grouped = posts.reduce<Record<string, typeof posts>>((acc, post) => {
+  const yr = String(post.data.pubDate.getFullYear());
+  if (!acc[yr]) acc[yr] = [];
+  acc[yr].push(post);
+  return acc;
+}, {});
+const years = Object.keys(grouped).sort((a, b) => Number(b) - Number(a));
+
+function formatMonthDay(date: Date): string {
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
+}
+---
+
+<BaseLayout
+  title={`文章 · ${SITE.name}`}
+  description="后端架构、分布式系统、AI Agent 与 RAG 工程实践笔记归档。"
+  activeNav="posts"
+  backHref="/"
+  backLabel="回到首页"
+  footerHref="/"
+  footerLabel="回到首页"
+>
+  <main class="posts-page container">
+    <header class="page-head">
+      <NightDeskScene variant="banner" />
+      <div class="page-head__meta">
+        <h1>文章</h1>
+        <p>写给未来的代码 · 共 {posts.length} 篇技术笔记</p>
+      </div>
+    </header>
+
+    <!-- Tag filter pills -->
+    <div class="filter-bar" role="group" aria-label="按标签筛选文章">
+      <button type="button" class="filter-pill is-active" data-tag-filter="all">
+        全部 <span>{posts.length}</span>
+      </button>
+      {allTags.map((tag) => {
+        const count = posts.filter((p) => p.data.tags.includes(tag)).length;
+        return (
+          <button type="button" class="filter-pill" data-tag-filter={tag}>
+            {tag} <span>{count}</span>
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Skeuomorphic taped ruled notebook -->
+    <section class="notebook-board" aria-label="文章笔记本归档">
+      <div class="notebook-paper">
+        <div class="notebook-tape" aria-hidden="true"></div>
+
+        {years.map((year) => (
+          <div class="nb-year-group" data-year-group={year}>
+            <div class="nb-year-label">{year}</div>
+            <ul class="nb-list">
+              {grouped[year].map((post) => (
+                <li
+                  class="nb-row-wrap"
+                  data-post-tags={JSON.stringify(post.data.tags)}
+                >
+                  <a href={`/posts/${post.id}/`} class="nb-row">
+                    <div class="nb-row__main">
+                      <span class="nb-row__title">{post.data.title}</span>
+                      <span class="nb-row__tags">
+                        {post.data.tags.map((t) => (
+                          <span class="nb-tag">{t}</span>
+                        ))}
+                      </span>
+                    </div>
+                    <time class="nb-row__date" datetime={post.data.pubDate.toISOString()}>
+                      {formatMonthDay(post.data.pubDate)}
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+
+        <div class="nb-empty" data-nb-empty hidden>
+          当前标签下暂无匹配文章。
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  function initTagFilters() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]');
+    const rows = document.querySelectorAll<HTMLElement>('[data-post-tags]');
+    const yearGroups = document.querySelectorAll<HTMLElement>('[data-year-group]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-nb-empty]');
+    if (buttons.length === 0) return;
+
+    const applyFilter = (tag: string) => {
+      buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.tagFilter === tag));
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const tags: string[] = JSON.parse(row.dataset.postTags || '[]');
+        const show = tag === 'all' || tags.includes(tag);
+        row.hidden = !show;
+        if (show) visibleCount++;
+      });
+
+      yearGroups.forEach((group) => {
+        const hasVisible = Array.from(group.querySelectorAll<HTMLElement>('[data-post-tags]')).some(
+          (r) => !r.hidden
+        );
+        group.hidden = !hasVisible;
+      });
+
+      if (emptyEl) emptyEl.hidden = visibleCount > 0;
+    };
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag');
+    if (initialTag && Array.from(buttons).some((b) => b.dataset.tagFilter === initialTag)) {
+      applyFilter(initialTag);
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tagFilter || 'all';
+        applyFilter(tag);
+        const url = new URL(window.location.href);
+        if (tag === 'all') url.searchParams.delete('tag');
+        else url.searchParams.set('tag', tag);
+        window.history.replaceState({}, '', url);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initTagFilters);
+</script>
+
+<style>
+  .posts-page {
+    padding-top: 5.5rem;
+    padding-bottom: 2rem;
+    max-width: 920px;
+  }
+
+  .page-head__meta {
+    margin: 1.5rem 0 1.4rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .page-head__meta h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 700;
+  }
+
+  .page-head__meta p {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-pill span {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    opacity: 0.7;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+
+  .filter-pill.is-active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Notebook board homage */
+  .notebook-board {
+    padding: clamp(1rem, 2.6vw, 1.8rem);
+    border-radius: var(--radius-lg);
+    background: #1d2b44;
+    border: 1px solid rgba(20, 31, 54, 0.45);
+    box-shadow: 0 22px 54px rgba(15, 22, 36, 0.2);
+  }
+
+  .notebook-paper {
+    position: relative;
+    background-color: #f6f2e8;
+    color: #1c1a17;
+    border-radius: 6px;
+    padding: clamp(2.1rem, 4vw, 3rem) clamp(1.2rem, 3.5vw, 2.6rem) clamp(2rem, 4vw, 3rem) clamp(3.6rem, 8vw, 6.2rem);
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 43px,
+      rgba(86, 120, 158, 0.16) 44px
+    );
+    box-shadow: 0 6px 24px rgba(10, 14, 24, 0.2);
+    min-height: 360px;
+  }
+
+  /* Red vertical margin rule */
+  .notebook-paper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: clamp(2.85rem, 6.5vw, 4.9rem);
+    width: 1.5px;
+    background: rgba(196, 86, 70, 0.48);
+  }
+
+  /* Translucent masking tape at top center */
+  .notebook-tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 118px;
+    height: 26px;
+    background: rgba(209, 178, 126, 0.72);
+    border: 1px solid rgba(130, 102, 58, 0.22);
+    box-shadow: 0 2px 6px rgba(20, 20, 19, 0.14);
+    border-radius: 2px;
+  }
+
+  .nb-year-group {
+    position: relative;
+    margin-bottom: 1.4rem;
+  }
+
+  .nb-year-group[hidden],
+  .nb-row-wrap[hidden],
+  .nb-empty[hidden] {
+    display: none;
+  }
+
+  .nb-year-label {
+    position: absolute;
+    left: calc(-1 * clamp(3.15rem, 6.8vw, 5.1rem));
+    top: 0.7rem;
+    font-family: var(--brush);
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    color: #b54236;
+    line-height: 1;
+  }
+
+  .nb-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nb-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.78rem 0.4rem;
+    text-decoration: none;
+    color: #1c1a17;
+    border-radius: 6px;
+    transition: background-color 0.18s ease, transform 0.2s ease;
+  }
+
+  .nb-row:hover {
+    background: rgba(217, 119, 87, 0.09);
+    transform: translateX(3px);
+  }
+
+  .nb-row__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+
+  .nb-row__title {
+    font-family: var(--serif);
+    font-size: 1.06rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .nb-row__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .nb-tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: #566376;
+    background: rgba(86, 120, 158, 0.11);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  .nb-row__date {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #6b675e;
+  }
+
+  .nb-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    font-family: var(--sans);
+    color: #6b675e;
+  }
+
+  @media (max-width: 560px) {
+    .nb-row {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+  }
+</style>

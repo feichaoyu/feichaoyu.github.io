@@ -1,0 +1,89 @@
+<script>
+  async function enhanceProseCodeAndMermaid() {
+    const prose = document.querySelector('.prose');
+    if (!prose) return;
+
+    const pres = Array.from(prose.querySelectorAll<HTMLPreElement>('pre'));
+    const mermaidPres: HTMLPreElement[] = [];
+
+    pres.forEach((pre) => {
+      if (pre.dataset.enhanced === '1') return;
+      const lang = (pre.getAttribute('data-language') || '').toLowerCase();
+      if (lang === 'mermaid') {
+        mermaidPres.push(pre);
+        pre.dataset.enhanced = '1';
+        return;
+      }
+
+      pre.dataset.enhanced = '1';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+
+      const bar = document.createElement('div');
+      bar.className = 'code-block__bar';
+
+      const left = document.createElement('span');
+      left.className = 'code-block__lang';
+      left.innerHTML = `<span class="code-block__dots" aria-hidden="true"><i></i><i></i><i></i></span>${lang || 'text'}`;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-block__copy';
+      copyBtn.textContent = '复制';
+      copyBtn.addEventListener('click', async () => {
+        const text = pre.innerText || pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = '已复制';
+          copyBtn.classList.add('is-copied');
+          setTimeout(() => {
+            copyBtn.textContent = '复制';
+            copyBtn.classList.remove('is-copied');
+          }, 1800);
+        } catch {
+          copyBtn.textContent = '复制失败';
+        }
+      });
+
+      bar.appendChild(left);
+      bar.appendChild(copyBtn);
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(bar);
+      wrapper.appendChild(pre);
+    });
+
+    if (mermaidPres.length > 0) {
+      const { default: mermaid } = await import('mermaid');
+      const isNight =
+        document.documentElement.getAttribute('data-page-theme') === 'night' ||
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isNight ? 'dark' : 'neutral',
+        fontFamily: '"PingFang SC", "Noto Serif SC", system-ui, sans-serif',
+        securityLevel: 'strict',
+      });
+
+      for (let i = 0; i < mermaidPres.length; i++) {
+        const pre = mermaidPres[i];
+        const code = pre.textContent || '';
+        const box = document.createElement('div');
+        box.className = 'mermaid-block';
+        box.innerHTML = `<div class="mermaid-block__label">architecture diagram</div>`;
+        try {
+          const { svg } = await mermaid.render(`mermaid-svg-${Date.now()}-${i}`, code);
+          box.insertAdjacentHTML('beforeend', svg);
+          pre.replaceWith(box);
+        } catch {
+          // Keep original code block if diagram fails to parse
+          pre.dataset.enhanced = 'error';
+        }
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    void enhanceProseCodeAndMermaid();
+  });
+</script>

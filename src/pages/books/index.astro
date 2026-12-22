@@ -1,0 +1,179 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BookshelfInteractive from '@/components/BookshelfInteractive.astro';
+import { SITE } from '@/data/site';
+
+const books = (await getCollection('books')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout
+  title={`书架 · ${SITE.name}`}
+  description="后端架构、计算机系统与 AI 工程经典技术书单与读书笔记。"
+  activeNav="books"
+  backHref="/"
+  backLabel="回到首页"
+  footerHref="/"
+  footerLabel="回到首页"
+>
+  <main class="books-page container">
+    <header class="books-banner">
+      <div class="books-banner__copy">
+        <p class="books-banner__eyebrow">PERSONAL LIBRARY</p>
+        <h1>技术书架</h1>
+        <p>点击任意书脊，抽出一本翻看读书摘录；或从下方清单直达完整笔记。</p>
+      </div>
+      <div class="books-banner__art" aria-hidden="true">
+        <svg viewBox="0 0 240 160" width="210">
+          <rect x="26" y="14" width="188" height="132" rx="6" fill="#cadce6" stroke="#9b7b5d" stroke-width="6" />
+          <line x1="120" y1="14" x2="120" y2="146" stroke="#9b7b5d" stroke-width="5" />
+          <line x1="26" y1="80" x2="214" y2="80" stroke="#9b7b5d" stroke-width="5" />
+          <circle cx="152" cy="96" r="34" fill="#76986a" opacity="0.9" />
+          <circle cx="106" cy="112" r="24" fill="#638458" opacity="0.88" />
+        </svg>
+      </div>
+    </header>
+
+    <section class="shelf-section">
+      <BookshelfInteractive books={books} />
+    </section>
+
+    <section class="book-list-section" aria-label="读书笔记目录">
+      <h2>全部读书笔记</h2>
+      <div class="book-grid">
+        {books.map((book) => (
+          <a href={`/books/${book.id}/`} class="book-card" style={`--spine: ${book.data.spineColor};`}>
+            <div class="book-card__bar"></div>
+            <div class="book-card__cat">{book.data.category} · {book.data.year}</div>
+            <h3>{book.data.title}</h3>
+            <div class="book-card__author">{book.data.author}</div>
+            <p>“{book.data.quote}”</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .books-page {
+    padding-top: 5.5rem;
+    padding-bottom: 2rem;
+    max-width: 960px;
+  }
+
+  .books-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.8rem, 4vw, 2.8rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    margin-bottom: 2.5rem;
+  }
+
+  .books-banner__eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: var(--clay-text);
+  }
+
+  .books-banner h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 2.6rem);
+  }
+
+  .books-banner p:last-child {
+    margin: 0.65rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  .shelf-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .book-list-section h2 {
+    margin: 0 0 1.35rem;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+  }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .book-card {
+    position: relative;
+    padding: 1.35rem 1.4rem 1.4rem 1.6rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    text-decoration: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+  }
+
+  .book-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--rule-strong);
+  }
+
+  .book-card__bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--spine);
+  }
+
+  .book-card__cat {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .book-card h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.24rem;
+    color: var(--ink);
+  }
+
+  .book-card__author {
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+
+  .book-card p {
+    margin: 0.5rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 720px) {
+    .books-banner__art {
+      display: none;
+    }
+
+    .book-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+<div class="about-scene" aria-hidden="true">
+  <svg viewBox="0 0 1120 300" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="aboutGrid" width="36" height="36" patternUnits="userSpaceOnUse">
+        <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#56789e" stroke-opacity="0.1" stroke-width="1" />
+      </pattern>
+    </defs>
+    <rect width="1120" height="300" fill="#e9e4d7" />
+    <rect width="1120" height="300" fill="url(#aboutGrid)" />
+
+    <!-- Desk surface -->
+    <rect x="0" y="218" width="1120" height="82" fill="#c7b296" />
+    <line x1="0" y1="218" x2="1120" y2="218" stroke="#7c664a" stroke-width="2" />
+
+    <!-- Window light behind desk -->
+    <rect x="430" y="34" width="260" height="184" fill="#d9e3e8" stroke="#faf8f2" stroke-width="5" />
+    <line x1="560" y1="34" x2="560" y2="218" stroke="#faf8f2" stroke-width="4" />
+    <line x1="430" y1="126" x2="690" y2="126" stroke="#faf8f2" stroke-width="4" />
+    <circle cx="628" cy="76" r="20" fill="#faf5e6" />
+
+    <!-- Open laptop geometry -->
+    <rect x="470" y="160" width="136" height="58" rx="4" fill="#2c3a55" stroke="#182132" stroke-width="2" />
+    <line x1="486" y1="178" x2="546" y2="178" stroke="#7fa7d1" stroke-width="2" />
+    <line x1="486" y1="190" x2="578" y2="190" stroke="#f0a98c" stroke-width="2" />
+    <line x1="486" y1="202" x2="532" y2="202" stroke="#8bb59a" stroke-width="2" />
+    <polygon points="452,218 624,218 642,236 434,236" fill="#465266" />
+
+    <!-- Stacked books left -->
+    <rect x="275" y="196" width="106" height="22" rx="3" fill="#4a6b5b" stroke="#2c4439" stroke-width="1.5" />
+    <rect x="288" y="176" width="90" height="20" rx="3" fill="#8f4734" stroke="#5c2c20" stroke-width="1.5" />
+
+    <!-- Warm mug right -->
+    <rect x="688" y="188" width="28" height="30" rx="4" fill="#faf9f5" stroke="#6b6962" stroke-width="1.5" />
+    <path d="M 716 196 Q 726 196 726 204 Q 726 212 716 212" fill="none" stroke="#6b6962" stroke-width="1.5" />
+    <path d="M 696 178 Q 700 168 696 160 M 708 180 Q 712 170 708 162" fill="none" stroke="#8b8477" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round" />
+
+    <!-- Potted plant -->
+    <rect x="812" y="182" width="38" height="36" rx="4" fill="#c97a5b" stroke="#7c4832" stroke-width="1.5" />
+    <path d="M 831 182 Q 804 152 812 126 Q 828 148 831 182 Z" fill="#6f9165" />
+    <path d="M 831 182 Q 856 150 848 122 Q 834 148 831 182 Z" fill="#5e7f54" />
+  </svg>
+</div>
+
+<style>
+  .about-scene {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    aspect-ratio: 1120 / 300;
+    min-height: 170px;
+    box-shadow: 0 14px 36px rgba(20, 20, 19, 0.08);
+  }
+
+  .about-scene svg {
+    width: 100%;
+    height: 100%;
+  }
+</style>
