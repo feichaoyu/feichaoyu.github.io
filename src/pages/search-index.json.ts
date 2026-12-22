@@ -5,9 +5,6 @@ export const GET: APIRoute = async () => {
   const posts = (await getCollection('posts')).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );
-  const projects = (await getCollection('projects')).sort(
-    (a, b) => a.data.order - b.data.order
-  );
   const books = (await getCollection('books')).sort(
     (a, b) => a.data.order - b.data.order
   );
@@ -21,15 +18,6 @@ export const GET: APIRoute = async () => {
       tags: p.data.tags,
       url: `/posts/${p.id}/`,
       date: `${p.data.pubDate.getFullYear()}-${String(p.data.pubDate.getMonth() + 1).padStart(2, '0')}-${String(p.data.pubDate.getDate()).padStart(2, '0')}`,
-    })),
-    ...projects.map((p) => ({
-      type: 'project',
-      typeLabel: '项目',
-      title: p.data.title,
-      subtitle: `${p.data.subtitle} · ${p.data.summary}`,
-      tags: p.data.stack,
-      url: `/projects/${p.id}/`,
-      date: p.data.year,
     })),
     ...books.map((b) => ({
       type: 'book',

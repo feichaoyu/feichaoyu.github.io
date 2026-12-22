@@ -1,43 +1,62 @@
 <div class="about-scene" aria-hidden="true">
   <svg viewBox="0 0 1120 300" preserveAspectRatio="xMidYMid slice">
     <defs>
-      <pattern id="aboutGrid" width="36" height="36" patternUnits="userSpaceOnUse">
-        <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#56789e" stroke-opacity="0.1" stroke-width="1" />
+      <linearGradient id="abBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#141f36" />
+        <stop offset="100%" stop-color="#1e2e4d" />
+      </linearGradient>
+      <pattern id="aboutGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#7fa7d1" stroke-opacity="0.1" stroke-width="1" />
       </pattern>
     </defs>
-    <rect width="1120" height="300" fill="#e9e4d7" />
+    <rect width="1120" height="300" fill="url(#abBg)" />
     <rect width="1120" height="300" fill="url(#aboutGrid)" />
 
-    <!-- Desk surface -->
-    <rect x="0" y="218" width="1120" height="82" fill="#c7b296" />
-    <line x1="0" y1="218" x2="1120" y2="218" stroke="#7c664a" stroke-width="2" />
+    <!-- Desk edge line -->
+    <rect x="0" y="230" width="1120" height="70" fill="#0f1729" />
+    <line x1="0" y1="230" x2="1120" y2="230" stroke="#7fa7d1" stroke-opacity="0.34" stroke-width="1.5" />
 
-    <!-- Window light behind desk -->
-    <rect x="430" y="34" width="260" height="184" fill="#d9e3e8" stroke="#faf8f2" stroke-width="5" />
-    <line x1="560" y1="34" x2="560" y2="218" stroke="#faf8f2" stroke-width="4" />
-    <line x1="430" y1="126" x2="690" y2="126" stroke="#faf8f2" stroke-width="4" />
-    <circle cx="628" cy="76" r="20" fill="#faf5e6" />
+    <!-- Left stacked technical books -->
+    <g transform="translate(150, 178)" font-family="JetBrains Mono, monospace" font-size="9">
+      <rect x="0" y="28" width="128" height="24" rx="3" fill="#354b6e" stroke="#9ec0e0" stroke-opacity="0.45" />
+      <text x="14" y="43" fill="#f1eee6">DDIA</text>
+      <rect x="14" y="4" width="106" height="24" rx="3" fill="#8f4734" stroke="#f0a98c" stroke-opacity="0.5" />
+      <text x="28" y="19" fill="#faf3ea">AI ENG</text>
+    </g>
 
-    <!-- Open laptop geometry -->
-    <rect x="470" y="160" width="136" height="58" rx="4" fill="#2c3a55" stroke="#182132" stroke-width="2" />
-    <line x1="486" y1="178" x2="546" y2="178" stroke="#7fa7d1" stroke-width="2" />
-    <line x1="486" y1="190" x2="578" y2="190" stroke="#f0a98c" stroke-width="2" />
-    <line x1="486" y1="202" x2="532" y2="202" stroke="#8bb59a" stroke-width="2" />
-    <polygon points="452,218 624,218 642,236 434,236" fill="#465266" />
+    <!-- Center ultrawide terminal monitor -->
+    <g transform="translate(340, 62)">
+      <rect width="440" height="148" rx="10" fill="#0b1220" stroke="#7fa7d1" stroke-opacity="0.55" stroke-width="2" />
+      <line x1="0" y1="24" x2="440" y2="24" stroke="#7fa7d1" stroke-opacity="0.22" />
+      <circle cx="16" cy="12" r="3" fill="#d97757" />
+      <circle cx="28" cy="12" r="3" fill="#c99749" />
+      <circle cx="40" cy="12" r="3" fill="#678772" />
+      <text x="60" y="15.5" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#8ea4c0">feichaoyu@workstation:~</text>
 
-    <!-- Stacked books left -->
-    <rect x="275" y="196" width="106" height="22" rx="3" fill="#4a6b5b" stroke="#2c4439" stroke-width="1.5" />
-    <rect x="288" y="176" width="90" height="20" rx="3" fill="#8f4734" stroke="#5c2c20" stroke-width="1.5" />
+      <g font-family="JetBrains Mono, monospace" font-size="12">
+        <text x="22" y="54" fill="#f0a98c">$ whoami</text>
+        <text x="22" y="76" fill="#d9e2ef">Backend &amp; AI Engineer · KISS / First Principles</text>
+        <text x="22" y="106" fill="#f0a98c">$ stack --summary</text>
+        <text x="22" y="128" fill="#8bb59a">Java · Spring · Python · Agent Loop · Hybrid RAG</text>
+      </g>
 
-    <!-- Warm mug right -->
-    <rect x="688" y="188" width="28" height="30" rx="4" fill="#faf9f5" stroke="#6b6962" stroke-width="1.5" />
-    <path d="M 716 196 Q 726 196 726 204 Q 726 212 716 212" fill="none" stroke="#6b6962" stroke-width="1.5" />
-    <path d="M 696 178 Q 700 168 696 160 M 708 180 Q 712 170 708 162" fill="none" stroke="#8b8477" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round" />
+      <rect x="202" y="148" width="36" height="20" fill="#23324d" />
+      <rect x="168" y="165" width="104" height="6" rx="3" fill="#324669" />
+    </g>
 
-    <!-- Potted plant -->
-    <rect x="812" y="182" width="38" height="36" rx="4" fill="#c97a5b" stroke="#7c4832" stroke-width="1.5" />
-    <path d="M 831 182 Q 804 152 812 126 Q 828 148 831 182 Z" fill="#6f9165" />
-    <path d="M 831 182 Q 856 150 848 122 Q 834 148 831 182 Z" fill="#5e7f54" />
+    <!-- Keyboard grid on desk -->
+    <polygon points="444,244 676,244 694,274 426,274" fill="#18253d" stroke="#7fa7d1" stroke-opacity="0.38" />
+    <line x1="460" y1="255" x2="660" y2="255" stroke="#d9e2ef" stroke-opacity="0.24" stroke-width="3" stroke-dasharray="12 5" />
+    <line x1="452" y1="265" x2="668" y2="265" stroke="#d9e2ef" stroke-opacity="0.18" stroke-width="3" stroke-dasharray="16 6" />
+
+    <!-- Right oscilloscope / signal display -->
+    <g transform="translate(826, 114)" font-family="JetBrains Mono, monospace">
+      <rect width="154" height="96" rx="8" fill="#0b1220" stroke="#7fa7d1" stroke-opacity="0.42" stroke-width="1.6" />
+      <text x="12" y="20" font-size="8.5" fill="#8bb59a">SIGNAL TRACE</text>
+      <polyline points="12,68 30,52 48,60 66,34 84,54 102,38 120,46 142,30" fill="none" stroke="#f0a98c" stroke-width="1.8" />
+      <text x="12" y="84" font-size="8" fill="#7f93ad">STATUS: HEALTHY</text>
+      <rect x="64" y="96" width="26" height="20" fill="#23324d" />
+    </g>
   </svg>
 </div>
 
@@ -48,7 +67,7 @@
     border: 1px solid var(--rule);
     aspect-ratio: 1120 / 300;
     min-height: 170px;
-    box-shadow: 0 14px 36px rgba(20, 20, 19, 0.08);
+    box-shadow: 0 16px 40px rgba(15, 22, 36, 0.14);
   }
 
   .about-scene svg {

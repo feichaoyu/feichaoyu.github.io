@@ -8,7 +8,7 @@
       <input
         id="search-input"
         type="text"
-        placeholder="搜索文章、项目、技术书单或标签..."
+        placeholder="搜索文章、技术书单或标签..."
         autocomplete="off"
         spellcheck="false"
       />
@@ -27,7 +27,7 @@
 
 <script>
   interface SearchItem {
-    type: 'post' | 'project' | 'book';
+    type: 'post' | 'book';
     typeLabel: string;
     title: string;
     subtitle: string;
@@ -293,12 +293,6 @@
   .search-results :global(.search-item__badge--post) {
     background: var(--clay-soft);
     color: var(--clay-text);
-    border-color: transparent;
-  }
-
-  .search-results :global(.search-item__badge--project) {
-    background: var(--blueprint-soft);
-    color: var(--blueprint);
     border-color: transparent;
   }
 

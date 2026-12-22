@@ -8,53 +8,57 @@ const { direction } = Astro.props;
 
 <div class:list={['dusk-transition', `dusk-transition--${direction}`]} aria-hidden="true">
   {direction === 'to-night' ? (
-    <svg viewBox="0 0 1440 280" preserveAspectRatio="none">
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
       <defs>
-        <linearGradient id="duskSkyToNight" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="sigToNight" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#f0eee6" />
-          <stop offset="32%" stop-color="#e3cbbd" />
-          <stop offset="68%" stop-color="#5d5d82" />
+          <stop offset="48%" stop-color="#5c7191" stop-opacity="0.52" />
           <stop offset="100%" stop-color="#141f36" />
         </linearGradient>
-        <pattern id="waveLinesLight" width="28" height="14" patternUnits="userSpaceOnUse">
-          <path d="M 0 7 Q 7 2 14 7 T 28 7" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+        <pattern id="sigTicks" width="48" height="240" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="40" x2="0" y2="240" stroke="#7fa7d1" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="3 6" />
         </pattern>
       </defs>
-      <rect width="1440" height="280" fill="url(#duskSkyToNight)" />
-      <!-- Setting geometric sun -->
-      <circle cx="960" cy="148" r="46" fill="#d97757" fill-opacity="0.86" />
-      <circle cx="960" cy="148" r="64" fill="none" stroke="#faf0e2" stroke-opacity="0.3" stroke-dasharray="4 6" />
-      <!-- Layered wave ridges -->
-      <path d="M 0 142 Q 190 96 380 132 T 760 116 T 1140 136 T 1440 112 L 1440 280 L 0 280 Z" fill="#6f6282" fill-opacity="0.86" />
-      <path d="M 0 142 Q 190 96 380 132 T 760 116 T 1140 136 T 1440 112 L 1440 280 L 0 280 Z" fill="url(#waveLinesLight)" />
-      <path d="M 0 182 Q 240 138 480 176 T 980 158 T 1440 184 L 1440 280 L 0 280 Z" fill="#3a4366" fill-opacity="0.92" />
-      <path d="M 0 222 Q 290 192 580 224 T 1160 208 T 1440 226 L 1440 280 L 0 280 Z" fill="#141f36" />
-      <!-- Tiny early stars -->
-      <g fill="#f1eee6" fill-opacity="0.72">
-        <circle cx="195" cy="105" r="1.4" />
-        <circle cx="640" cy="238" r="1.5" />
-        <circle cx="1220" cy="242" r="1.3" />
+      <rect width="1440" height="240" fill="url(#sigToNight)" />
+      <rect width="1440" height="240" fill="url(#sigTicks)" />
+
+      <!-- Oscilloscope / signal envelope curves -->
+      <path d="M 0 106 C 180 62, 320 154, 520 112 C 720 70, 880 148, 1080 96 C 1240 56, 1340 120, 1440 94" fill="none" stroke="#d97757" stroke-opacity="0.55" stroke-width="1.8" />
+      <path d="M 0 142 C 200 108, 360 176, 580 134 C 800 92, 980 178, 1200 126 C 1320 98, 1390 136, 1440 124 L 1440 240 L 0 240 Z" fill="#233452" fill-opacity="0.82" />
+      <path d="M 0 184 C 240 158, 420 204, 680 176 C 940 148, 1140 206, 1440 176 L 1440 240 L 0 240 Z" fill="#141f36" />
+
+      <!-- Sampling nodes on primary waveform -->
+      <g>
+        <circle cx="192" cy="96" r="3.5" fill="#d97757" />
+        <circle cx="520" cy="112" r="3.5" fill="#faf9f5" />
+        <circle cx="864" cy="118" r="3.5" fill="#d97757" />
+        <circle cx="1152" cy="84" r="3.5" fill="#faf9f5" />
       </g>
     </svg>
   ) : (
-    <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
       <defs>
-        <linearGradient id="dawnSkyToDay" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="sigToDay" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#141f36" />
-          <stop offset="45%" stop-color="#4e5875" />
-          <stop offset="80%" stop-color="#d7b19e" />
+          <stop offset="56%" stop-color="#4e6685" stop-opacity="0.58" />
           <stop offset="100%" stop-color="#f0eee6" />
         </linearGradient>
+        <pattern id="sigTicksDay" width="48" height="210" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="170" stroke="#7fa7d1" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="3 6" />
+        </pattern>
       </defs>
-      <rect width="1440" height="220" fill="url(#dawnSkyToDay)" />
-      <g fill="#f1eee6" fill-opacity="0.65">
-        <circle cx="140" cy="46" r="1.4" />
-        <circle cx="480" cy="68" r="1.2" />
-        <circle cx="1090" cy="52" r="1.5" />
-        <circle cx="1310" cy="76" r="1.1" />
+      <rect width="1440" height="210" fill="url(#sigToDay)" />
+      <rect width="1440" height="210" fill="url(#sigTicksDay)" />
+
+      <path d="M 0 88 C 220 132, 420 56, 680 96 C 940 136, 1180 58, 1440 94" fill="none" stroke="#f0a98c" stroke-opacity="0.5" stroke-width="1.6" />
+      <path d="M 0 124 C 260 92, 480 156, 760 120 C 1040 84, 1240 148, 1440 118 L 1440 210 L 0 210 Z" fill="#ccd5df" fill-opacity="0.72" />
+      <path d="M 0 162 C 300 140, 560 182, 880 158 C 1140 138, 1320 176, 1440 160 L 1440 210 L 0 210 Z" fill="#f0eee6" />
+
+      <g>
+        <circle cx="336" cy="84" r="3" fill="#f0a98c" />
+        <circle cx="680" cy="96" r="3.5" fill="#141f36" fill-opacity="0.6" />
+        <circle cx="1056" cy="92" r="3" fill="#f0a98c" />
       </g>
-      <path d="M 0 142 Q 260 100 520 134 T 1060 116 T 1440 138 L 1440 220 L 0 220 Z" fill="#c79e8d" fill-opacity="0.65" />
-      <path d="M 0 176 Q 310 146 620 176 T 1240 158 T 1440 178 L 1440 220 L 0 220 Z" fill="#f0eee6" />
     </svg>
   )}
 </div>
@@ -72,11 +76,11 @@ const { direction } = Astro.props;
 
   .dusk-transition svg {
     width: 100%;
-    height: clamp(130px, 19vw, 240px);
+    height: clamp(110px, 16vw, 196px);
     display: block;
   }
 
   .dusk-transition--to-day svg {
-    height: clamp(110px, 15vw, 190px);
+    height: clamp(96px, 13vw, 168px);
   }
 </style>

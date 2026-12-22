@@ -19,93 +19,160 @@ const { variant = 'hero', label } = Astro.props;
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#a8bdd0" />
-          <stop offset="56%" stop-color="#cad7df" />
-          <stop offset="100%" stop-color="#e8e5d8" />
+        <linearGradient id="bpPaperGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e5eaf0" />
+          <stop offset="48%" stop-color="#eeede6" />
+          <stop offset="100%" stop-color="#dfe6ee" />
         </linearGradient>
-        <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#fff8ea" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="#fff8ea" stop-opacity="0" />
-        </linearGradient>
-        <pattern id="bpGrid" width="48" height="48" patternUnits="userSpaceOnUse">
-          <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#3c5670" stroke-opacity="0.09" stroke-width="1" />
+        <radialGradient id="bpCenterGlow" cx="50%" cy="48%" r="44%">
+          <stop offset="0%" stop-color="#faf9f4" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#faf9f4" stop-opacity="0" />
+        </radialGradient>
+        <pattern id="bpGridFine" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#3c5876" stroke-opacity="0.065" stroke-width="0.8" />
         </pattern>
-        <pattern id="hatchSoft" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-          <line x1="0" y1="0" x2="0" y2="10" stroke="#2c3e4f" stroke-opacity="0.08" stroke-width="1.2" />
+        <pattern id="bpGridMajor" width="96" height="96" patternUnits="userSpaceOnUse">
+          <rect width="96" height="96" fill="url(#bpGridFine)" />
+          <path d="M 96 0 L 0 0 0 96" fill="none" stroke="#3c5876" stroke-opacity="0.12" stroke-width="1" />
         </pattern>
-        <pattern id="hatchHill" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-          <line x1="0" y1="0" x2="0" y2="12" stroke="#2c4a38" stroke-opacity="0.1" stroke-width="1.3" />
+        <pattern id="bpDiagHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#3c5876" stroke-opacity="0.09" stroke-width="1" />
         </pattern>
       </defs>
 
-      <!-- Sky backdrop & faint blueprint grid -->
-      <rect width="1440" height="900" fill="url(#skyGrad)" />
-      <rect width="1440" height="900" fill="url(#bpGrid)" />
+      <!-- Engineering paper backdrop + dual precision grid -->
+      <rect width="1440" height="900" fill="url(#bpPaperGrad)" />
+      <rect width="1440" height="900" fill="url(#bpGridMajor)" />
+      <circle cx="720" cy="432" r="460" fill="url(#bpCenterGlow)" />
 
-      <!-- Soft engineering construction arcs & ticks -->
-      <g stroke="#3c5670" stroke-opacity="0.18" fill="none" stroke-width="1">
-        <circle cx="720" cy="400" r="310" stroke-dasharray="5 9" />
-        <circle cx="720" cy="400" r="460" stroke-dasharray="2 12" />
-        <line x1="160" y1="400" x2="1280" y2="400" stroke-dasharray="6 10" />
-        <line x1="720" y1="90" x2="720" y2="760" stroke-dasharray="6 10" />
-        <!-- Corner registration marks -->
-        <path d="M 70 110 L 104 110 M 87 93 L 87 127" />
-        <path d="M 1336 110 L 1370 110 M 1353 93 L 1353 127" />
-        <path d="M 70 790 L 104 790 M 87 773 L 87 807" />
-        <path d="M 1336 790 L 1370 790 M 1353 773 L 1353 807" />
+      <!-- Outer ruler ticks along top and bottom borders -->
+      <g stroke="#3c5876" stroke-opacity="0.22" stroke-width="1">
+        <line x1="48" y1="48" x2="1392" y2="48" />
+        <line x1="48" y1="852" x2="1392" y2="852" />
+        <line x1="48" y1="48" x2="48" y2="852" />
+        <line x1="1392" y1="48" x2="1392" y2="852" />
+        <!-- Registration crosshairs -->
+        <path d="M 48 84 L 48 112 M 34 98 L 62 98" />
+        <path d="M 1392 84 L 1392 112 M 1378 98 L 1406 98" />
+        <path d="M 48 788 L 48 816 M 34 802 L 62 802" />
+        <path d="M 1392 788 L 1392 816 M 1378 802 L 1406 802" />
       </g>
 
-      <!-- Geometric sun halo -->
-      <circle cx="1090" cy="215" r="145" fill="url(#sunGlow)" />
-      <circle cx="1090" cy="215" r="56" fill="#faf5e6" fill-opacity="0.72" stroke="#d97757" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="4 6" />
+      <!-- Concentric blueprint orbital rings -->
+      <g fill="none" stroke="#3c5876">
+        <circle cx="720" cy="442" r="248" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 8" />
+        <circle cx="720" cy="442" r="356" stroke-opacity="0.13" stroke-width="1" />
+        <circle cx="720" cy="442" r="480" stroke-opacity="0.09" stroke-width="1" stroke-dasharray="2 10" />
+        <line x1="190" y1="442" x2="1250" y2="442" stroke-opacity="0.1" stroke-dasharray="6 10" />
+        <line x1="720" y1="92" x2="720" y2="792" stroke-opacity="0.1" stroke-dasharray="6 10" />
+      </g>
 
-      <!-- Minimal hatched clouds -->
+      <!-- Orthogonal system topology traces (left side) -->
+      <g fill="none" stroke="#3c5876" stroke-opacity="0.34" stroke-width="1.35">
+        <path d="M 272 252 L 348 252 L 392 296 L 456 296" />
+        <path d="M 250 442 L 368 442 L 392 418 L 444 418" />
+        <path d="M 288 614 L 352 614 L 404 562 L 472 562" />
+        <path d="M 180 252 L 180 614" stroke-dasharray="4 6" stroke-opacity="0.22" />
+      </g>
+
+      <!-- Orthogonal system topology traces (right side) -->
+      <g fill="none" stroke="#3c5876" stroke-opacity="0.34" stroke-width="1.35">
+        <path d="M 1168 252 L 1092 252 L 1048 296 L 984 296" />
+        <path d="M 1190 442 L 1072 442 L 1048 418 L 996 418" />
+        <path d="M 1152 614 L 1088 614 L 1036 562 L 968 562" />
+        <path d="M 1260 252 L 1260 614" stroke-dasharray="4 6" stroke-opacity="0.22" />
+      </g>
+
+      <!-- Left subsystem blueprint cards -->
+      <g font-family="JetBrains Mono, monospace">
+        <g transform="translate(116, 218)">
+          <rect width="156" height="68" rx="6" fill="#f7f6f0" fill-opacity="0.82" stroke="#3c5876" stroke-opacity="0.36" stroke-width="1.2" />
+          <rect width="156" height="20" rx="6" fill="url(#bpDiagHatch)" />
+          <line x1="0" y1="20" x2="156" y2="20" stroke="#3c5876" stroke-opacity="0.2" />
+          <circle cx="14" cy="10" r="3" fill="#d97757" />
+          <text x="26" y="13.5" font-size="9.5" fill="#2f455e" font-weight="500">API GATEWAY</text>
+          <text x="12" y="40" font-size="9" fill="#56708c">rate_limit: token</text>
+          <text x="12" y="55" font-size="9" fill="#56708c">auth: sso / oauth2</text>
+        </g>
+
+        <g transform="translate(94, 408)">
+          <rect width="156" height="68" rx="6" fill="#f7f6f0" fill-opacity="0.82" stroke="#3c5876" stroke-opacity="0.36" stroke-width="1.2" />
+          <line x1="0" y1="20" x2="156" y2="20" stroke="#3c5876" stroke-opacity="0.2" />
+          <circle cx="14" cy="10" r="3" fill="#56789e" />
+          <text x="26" y="13.5" font-size="9.5" fill="#2f455e" font-weight="500">AGENT LOOP</text>
+          <text x="12" y="40" font-size="9" fill="#56708c">step_budget: max 8</text>
+          <text x="12" y="55" font-size="9" fill="#56708c">guard: schema_gate</text>
+        </g>
+
+        <g transform="translate(132, 580)">
+          <rect width="156" height="68" rx="6" fill="#f7f6f0" fill-opacity="0.82" stroke="#3c5876" stroke-opacity="0.36" stroke-width="1.2" />
+          <line x1="0" y1="20" x2="156" y2="20" stroke="#3c5876" stroke-opacity="0.2" />
+          <circle cx="14" cy="10" r="3" fill="#678772" />
+          <text x="26" y="13.5" font-size="9.5" fill="#2f455e" font-weight="500">STATE MACHINE</text>
+          <text x="12" y="40" font-size="9" fill="#56708c">idem_key: unique</text>
+          <text x="12" y="55" font-size="9" fill="#56708c">retry: reconcile</text>
+        </g>
+      </g>
+
+      <!-- Right subsystem blueprint cards -->
+      <g font-family="JetBrains Mono, monospace">
+        <g transform="translate(1168, 218)">
+          <rect width="156" height="68" rx="6" fill="#f7f6f0" fill-opacity="0.82" stroke="#3c5876" stroke-opacity="0.36" stroke-width="1.2" />
+          <rect width="156" height="20" rx="6" fill="url(#bpDiagHatch)" />
+          <line x1="0" y1="20" x2="156" y2="20" stroke="#3c5876" stroke-opacity="0.2" />
+          <circle cx="14" cy="10" r="3" fill="#56789e" />
+          <text x="26" y="13.5" font-size="9.5" fill="#2f455e" font-weight="500">HYBRID RAG</text>
+          <text x="12" y="40" font-size="9" fill="#56708c">bm25 + dense_vec</text>
+          <text x="12" y="55" font-size="9" fill="#56708c">fusion: rrf(k=60)</text>
+        </g>
+
+        <g transform="translate(1190, 408)">
+          <rect width="156" height="68" rx="6" fill="#f7f6f0" fill-opacity="0.82" stroke="#3c5876" stroke-opacity="0.36" stroke-width="1.2" />
+          <line x1="0" y1="20" x2="156" y2="20" stroke="#3c5876" stroke-opacity="0.2" />
+          <circle cx="14" cy="10" r="3" fill="#d97757" />
+          <text x="26" y="13.5" font-size="9.5" fill="#2f455e" font-weight="500">OBSERVABILITY</text>
+          <text x="12" y="40" font-size="9" fill="#56708c">trace_id: otel</text>
+          <text x="12" y="55" font-size="9" fill="#56708c">metric: p99 / err</text>
+        </g>
+
+        <g transform="translate(1152, 580)">
+          <rect width="156" height="68" rx="6" fill="#f7f6f0" fill-opacity="0.82" stroke="#3c5876" stroke-opacity="0.36" stroke-width="1.2" />
+          <line x1="0" y1="20" x2="156" y2="20" stroke="#3c5876" stroke-opacity="0.2" />
+          <circle cx="14" cy="10" r="3" fill="#678772" />
+          <text x="26" y="13.5" font-size="9.5" fill="#2f455e" font-weight="500">STORAGE / CACHE</text>
+          <text x="12" y="40" font-size="9" fill="#56708c">mysql + pgvector</text>
+          <text x="12" y="55" font-size="9" fill="#56708c">redis: write_thru</text>
+        </g>
+      </g>
+
+      <!-- Active topology junction nodes -->
       <g>
-        <path d="M 210 218 Q 210 182 252 182 Q 268 148 312 152 Q 354 148 368 184 Q 406 184 406 218 Z" fill="#f7f5ef" fill-opacity="0.74" stroke="#56789e" stroke-opacity="0.22" stroke-width="1.2" />
-        <path d="M 210 218 Q 210 182 252 182 Q 268 148 312 152 Q 354 148 368 184 Q 406 184 406 218 Z" fill="url(#hatchSoft)" />
-        <path d="M 935 282 Q 935 256 966 256 Q 982 232 1018 236 Q 1054 234 1068 258 Q 1096 258 1096 282 Z" fill="#f7f5ef" fill-opacity="0.68" stroke="#56789e" stroke-opacity="0.2" stroke-width="1.2" />
+        <circle cx="392" cy="296" r="4" fill="#d97757" />
+        <circle cx="392" cy="418" r="3.5" fill="#56789e" />
+        <circle cx="404" cy="562" r="3.5" fill="#678772" />
+        <circle cx="1048" cy="296" r="3.5" fill="#56789e" />
+        <circle cx="1048" cy="418" r="4" fill="#d97757" />
+        <circle cx="1036" cy="562" r="3.5" fill="#678772" />
       </g>
 
-      <!-- Minimal birds (tiny V vectors) -->
-      <g stroke="#2f3f52" stroke-opacity="0.45" stroke-width="1.8" fill="none" stroke-linecap="round">
-        <path d="M 1010 326 Q 1022 315 1034 326 Q 1046 315 1058 326" />
-        <path d="M 1076 350 Q 1085 342 1094 350 Q 1103 342 1112 350" />
-        <path d="M 280 342 Q 290 334 300 342 Q 310 334 320 342" />
-      </g>
-
-      <!-- Distant geometric ridge -->
-      <path d="M 0 650 L 180 510 L 340 595 L 540 485 L 760 590 L 960 500 L 1180 570 L 1440 490 L 1440 900 L 0 900 Z" fill="#8ca2b0" fill-opacity="0.34" stroke="#4d687d" stroke-opacity="0.26" stroke-width="1.2" />
-
-      <!-- Rolling sage hills -->
-      <path d="M 0 675 Q 320 605 640 660 T 1440 635 L 1440 900 L 0 900 Z" fill="#8ea788" fill-opacity="0.58" />
-      <path d="M 0 675 Q 320 605 640 660 T 1440 635 L 1440 900 L 0 900 Z" fill="url(#hatchHill)" />
-      <path d="M 0 742 Q 380 688 760 738 T 1440 712 L 1440 900 L 0 900 Z" fill="#6f8b6c" fill-opacity="0.62" />
-      <path d="M 0 808 Q 480 778 960 812 T 1440 792 L 1440 900 L 0 900 Z" fill="#51694f" fill-opacity="0.66" />
-
-      <!-- Geometric tree & subtle node graph line -->
-      <g transform="translate(215, 535)">
-        <line x1="60" y1="115" x2="60" y2="215" stroke="#5b493c" stroke-width="7" stroke-linecap="round" />
-        <circle cx="60" cy="70" r="56" fill="#77986d" fill-opacity="0.88" stroke="#405c3c" stroke-opacity="0.4" stroke-width="1.4" />
-        <circle cx="60" cy="70" r="56" fill="url(#hatchHill)" />
-        <circle cx="28" cy="96" r="34" fill="#82a377" fill-opacity="0.82" />
-        <circle cx="94" cy="94" r="32" fill="#6b8d62" fill-opacity="0.82" />
-      </g>
-
-      <!-- Architectural window frame silhouette & light beam -->
+      <!-- Central drafting frame behind title -->
       <g>
-        <polygon points="555,148 885,148 885,688 555,688" fill="#f7f5ee" fill-opacity="0.22" stroke="#faf8f2" stroke-opacity="0.58" stroke-width="3" />
-        <line x1="720" y1="148" x2="720" y2="688" stroke="#faf8f2" stroke-opacity="0.52" stroke-width="3" />
-        <line x1="555" y1="426" x2="885" y2="426" stroke="#faf8f2" stroke-opacity="0.52" stroke-width="3" />
-        <polygon points="555,688 885,688 1035,880 410,880" fill="#fffaf0" fill-opacity="0.16" />
+        <rect x="446" y="256" width="548" height="364" rx="14" fill="#faf9f4" fill-opacity="0.6" stroke="#3c5876" stroke-opacity="0.24" stroke-width="1.3" />
+        <path d="M 446 286 L 446 256 L 476 256 M 964 256 L 994 256 L 994 286 M 446 590 L 446 620 L 476 620 M 964 620 L 994 620 L 994 590" fill="none" stroke="#d97757" stroke-opacity="0.7" stroke-width="2.2" />
       </g>
 
-      <!-- Small engineering coordinate annotations -->
-      <g font-family="JetBrains Mono, monospace" font-size="11" fill="#3c5670" fill-opacity="0.45">
-        <text x="112" y="114">SYS.DAY / 01</text>
-        <text x="1225" y="114">BACKEND · AI</text>
-        <text x="112" y="794">feichaoyu.github.io</text>
-        <text x="1256" y="794">ASTRO v5</text>
+      <!-- Bottom subtle throughput / oscilloscope signal ribbon -->
+      <g fill="none">
+        <path d="M 48 760 L 180 760 L 210 730 L 245 776 L 285 712 L 325 760 L 520 760 L 548 742 L 580 768 L 612 752 L 640 760 L 840 760 L 870 726 L 908 774 L 946 718 L 986 760 L 1160 760 L 1192 738 L 1228 768 L 1264 760 L 1392 760" stroke="#3c5876" stroke-opacity="0.2" stroke-width="1.6" />
+        <path d="M 48 784 L 220 784 L 265 762 L 305 796 L 340 784 L 680 784 L 720 768 L 760 792 L 800 784 L 1120 784 L 1165 760 L 1210 794 L 1245 784 L 1392 784" stroke="#d97757" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="6 4" />
+      </g>
+
+      <!-- Corner technical annotations -->
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="#3c5876" fill-opacity="0.52">
+        <text x="120" y="102">SYS.ARCH / BP-01</text>
+        <text x="1190" y="102">BACKEND · AI · LAB</text>
+        <text x="120" y="806">feichaoyu.github.io</text>
+        <text x="1208" y="806">BUILD: ASTRO v5</text>
       </g>
     </svg>
 
@@ -127,31 +194,88 @@ const { variant = 'hero', label } = Astro.props;
   <div class="scene-card">
     <svg viewBox="0 0 560 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="skyCardGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#9fb6ca" />
-          <stop offset="62%" stop-color="#cdd9df" />
-          <stop offset="100%" stop-color="#eae7db" />
+        <linearGradient id="fsmCardGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e3e8ee" />
+          <stop offset="100%" stop-color="#f2f0e8" />
         </linearGradient>
-        <pattern id="bpCardGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#3c5670" stroke-opacity="0.1" stroke-width="1" />
+        <pattern id="fsmGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#3c5876" stroke-opacity="0.09" stroke-width="0.9" />
         </pattern>
       </defs>
-      <rect width="560" height="440" fill="url(#skyCardGrad)" />
-      <rect width="560" height="440" fill="url(#bpCardGrid)" />
-      <circle cx="420" cy="110" r="68" fill="#faf5e6" fill-opacity="0.58" />
-      <circle cx="280" cy="210" r="145" fill="none" stroke="#3c5670" stroke-opacity="0.2" stroke-dasharray="4 7" />
-      <path d="M 0 300 L 120 220 L 240 278 L 365 205 L 560 285 L 560 440 L 0 440 Z" fill="#8ca2b0" fill-opacity="0.38" />
-      <path d="M 0 330 Q 170 286 330 326 T 560 308 L 560 440 L 0 440 Z" fill="#86a280" fill-opacity="0.65" />
-      <path d="M 0 378 Q 210 350 380 380 T 560 364 L 560 440 L 0 440 Z" fill="#5d7859" fill-opacity="0.7" />
-      <!-- Window frame -->
-      <rect x="195" y="72" width="170" height="240" fill="#faf8f2" fill-opacity="0.24" stroke="#faf8f2" stroke-opacity="0.65" stroke-width="2.5" />
-      <line x1="280" y1="72" x2="280" y2="312" stroke="#faf8f2" stroke-opacity="0.6" stroke-width="2.5" />
-      <line x1="195" y1="195" x2="365" y2="195" stroke="#faf8f2" stroke-opacity="0.6" stroke-width="2.5" />
-      <!-- Small tree -->
-      <line x1="108" y1="278" x2="108" y2="355" stroke="#5b493c" stroke-width="5" stroke-linecap="round" />
-      <circle cx="108" cy="252" r="34" fill="#6f9165" fill-opacity="0.9" />
-      <!-- Geometric birds -->
-      <path d="M 380 154 Q 388 147 396 154 Q 404 147 412 154" fill="none" stroke="#2f3f52" stroke-opacity="0.48" stroke-width="1.5" />
+      <rect width="560" height="440" fill="url(#fsmCardGrad)" />
+      <rect width="560" height="440" fill="url(#fsmGrid)" />
+
+      <!-- Engineering frame -->
+      <rect x="28" y="28" width="504" height="384" rx="10" fill="none" stroke="#3c5876" stroke-opacity="0.24" stroke-dasharray="5 5" />
+
+      <!-- Orbital diagram behind FSM -->
+      <circle cx="280" cy="215" r="142" fill="none" stroke="#3c5876" stroke-opacity="0.16" stroke-dasharray="4 8" />
+      <circle cx="280" cy="215" r="96" fill="none" stroke="#3c5876" stroke-opacity="0.12" />
+
+      <!-- FSM connectors -->
+      <g stroke="#3c5876" stroke-opacity="0.55" stroke-width="1.6" fill="none">
+        <path d="M 156 142 L 228 142" />
+        <path d="M 332 142 L 404 142" />
+        <path d="M 444 172 L 444 248 L 352 248" />
+        <path d="M 228 248 L 156 248" />
+        <path d="M 104 218 L 104 172" stroke-dasharray="4 4" stroke="#d97757" stroke-opacity="0.7" />
+      </g>
+
+      <!-- Arrowheads -->
+      <g fill="#3c5876" fill-opacity="0.65">
+        <polygon points="228,142 220,138 220,146" />
+        <polygon points="404,142 396,138 396,146" />
+        <polygon points="352,248 360,244 360,252" />
+        <polygon points="156,248 164,244 164,252" />
+      </g>
+
+      <!-- FSM Nodes -->
+      <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="middle">
+        <g transform="translate(52, 114)">
+          <rect width="104" height="56" rx="8" fill="#faf9f4" stroke="#3c5876" stroke-opacity="0.45" stroke-width="1.4" />
+          <circle cx="14" cy="14" r="3" fill="#56789e" />
+          <text x="52" y="34" fill="#223244">INIT</text>
+        </g>
+
+        <g transform="translate(228, 114)">
+          <rect width="104" height="56" rx="8" fill="#faf9f4" stroke="#d97757" stroke-width="1.6" />
+          <circle cx="14" cy="14" r="3" fill="#d97757" />
+          <text x="52" y="34" fill="#223244">DESIGN</text>
+        </g>
+
+        <g transform="translate(404, 114)">
+          <rect width="104" height="56" rx="8" fill="#faf9f4" stroke="#3c5876" stroke-opacity="0.45" stroke-width="1.4" />
+          <circle cx="14" cy="14" r="3" fill="#56789e" />
+          <text x="52" y="34" fill="#223244">BUILD</text>
+        </g>
+
+        <g transform="translate(228, 220)">
+          <rect width="124" height="56" rx="8" fill="#faf9f4" stroke="#678772" stroke-width="1.5" />
+          <circle cx="14" cy="14" r="3" fill="#678772" />
+          <text x="62" y="34" fill="#223244">MEASURE</text>
+        </g>
+
+        <g transform="translate(52, 220)">
+          <rect width="104" height="56" rx="8" fill="#faf9f4" stroke="#3c5876" stroke-opacity="0.45" stroke-width="1.4" />
+          <circle cx="14" cy="14" r="3" fill="#d97757" />
+          <text x="52" y="34" fill="#223244">SIMPLIFY</text>
+        </g>
+      </g>
+
+      <!-- Bottom code snippet bar -->
+      <g transform="translate(52, 326)" font-family="JetBrains Mono, monospace" font-size="10.5">
+        <rect width="456" height="44" rx="7" fill="#18253d" fill-opacity="0.92" />
+        <text x="18" y="26" fill="#f0a98c">const</text>
+        <text x="56" y="26" fill="#eef1f5">principle = [</text>
+        <text x="148" y="26" fill="#8bb59a">"KISS"</text>
+        <text x="192" y="26" fill="#eef1f5">,</text>
+        <text x="206" y="26" fill="#8bb59a">"First Principles"</text>
+        <text x="330" y="26" fill="#eef1f5">,</text>
+        <text x="344" y="26" fill="#8bb59a">"Verifiable"</text>
+        <text x="424" y="26" fill="#eef1f5">];</text>
+      </g>
+
+      <text x="46" y="60" font-family="JetBrains Mono, monospace" font-size="10" fill="#3c5876" fill-opacity="0.58">FIG 01 · ENGINEERING_LOOP.SVG</text>
     </svg>
     {label && <span class="scene-card__badge">{label}</span>}
   </div>
@@ -164,7 +288,7 @@ const { variant = 'hero', label } = Astro.props;
     height: min(100svh, 920px);
     min-height: 600px;
     overflow: hidden;
-    background: #b9cad6;
+    background: #e6ebf0;
   }
 
   .hero-svg {
@@ -188,9 +312,9 @@ const { variant = 'hero', label } = Astro.props;
   .hero-eyebrow {
     font-family: var(--mono);
     font-size: 0.74rem;
-    letter-spacing: 0.22em;
-    color: #2f3f50;
-    opacity: 0.72;
+    letter-spacing: 0.24em;
+    color: #2f455e;
+    opacity: 0.8;
     margin: 0 0 1.25rem;
   }
 
@@ -204,8 +328,8 @@ const { variant = 'hero', label } = Astro.props;
     font-size: clamp(2.65rem, 6.4vw, 4.9rem);
     line-height: 1.24;
     letter-spacing: 0.06em;
-    color: #241f1c;
-    text-shadow: 0 2px 24px rgba(250, 249, 245, 0.55);
+    color: #161b22;
+    text-shadow: 0 2px 24px rgba(250, 249, 245, 0.75);
   }
 
   .hero-scroll-hint {
@@ -215,12 +339,11 @@ const { variant = 'hero', label } = Astro.props;
     flex-direction: column;
     align-items: center;
     gap: 0.32rem;
-    font-family: var(--sans);
-    font-size: 0.84rem;
-    letter-spacing: 0.1em;
-    color: rgba(250, 249, 245, 0.92);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: #2f455e;
     text-decoration: none;
-    text-shadow: 0 1px 8px rgba(20, 24, 20, 0.35);
     pointer-events: auto;
     animation: floatDown 2.6s ease-in-out infinite;
   }
@@ -245,10 +368,10 @@ const { variant = 'hero', label } = Astro.props;
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: 1px solid var(--rule);
-    box-shadow: 0 16px 42px rgba(20, 20, 19, 0.09);
+    box-shadow: 0 16px 42px rgba(20, 20, 19, 0.08);
     aspect-ratio: 5 / 4;
     width: 100%;
-    background: #c8d6de;
+    background: #e6ebf0;
   }
 
   .scene-card svg {
@@ -262,10 +385,10 @@ const { variant = 'hero', label } = Astro.props;
     bottom: 1rem;
     padding: 0.28rem 0.85rem;
     border-radius: 999px;
-    background: rgba(20, 20, 19, 0.48);
+    background: rgba(20, 31, 54, 0.72);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    color: #faf9f5;
+    color: #f4f1ea;
     font-family: var(--sans);
     font-size: 0.82rem;
     letter-spacing: 0.04em;

@@ -14,96 +14,146 @@ const { variant = 'card', label } = Astro.props;
     aria-hidden="true"
   >
     <defs>
-      <linearGradient id={`nSky-${variant}`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#192338" />
-        <stop offset="100%" stop-color="#27344f" />
+      <linearGradient id={`gkBg-${variant}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#111b2e" />
+        <stop offset="100%" stop-color="#1c2c4a" />
       </linearGradient>
-      <radialGradient id={`nLamp-${variant}`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#f2cf7e" stop-opacity="0.45" />
-        <stop offset="100%" stop-color="#f2cf7e" stop-opacity="0" />
+      <radialGradient id={`gkGlow-${variant}`} cx="50%" cy="42%" r="48%">
+        <stop offset="0%" stop-color="#7fa7d1" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#7fa7d1" stop-opacity="0" />
       </radialGradient>
-      <pattern id={`nHatch-${variant}`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-        <line x1="0" y1="0" x2="0" y2="10" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
-      </pattern>
-      <pattern id={`nCurtain-${variant}`} width="8" height="8" patternUnits="userSpaceOnUse">
-        <line x1="4" y1="0" x2="4" y2="8" stroke="#5c1f1a" stroke-opacity="0.28" stroke-width="2" />
+      <pattern id={`gkDots-${variant}`} width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.9" fill="#9fb9d6" fill-opacity="0.2" />
       </pattern>
     </defs>
 
     {variant === 'card' ? (
       <>
-        <rect width="560" height="440" fill={`url(#nSky-${variant})`} />
-        <rect width="560" height="440" fill={`url(#nHatch-${variant})`} />
-        <!-- Stars -->
-        <g fill="#f2ecd9" fill-opacity="0.72">
-          <circle cx="80" cy="56" r="1.5" />
-          <circle cx="130" cy="112" r="1.2" />
-          <circle cx="468" cy="64" r="1.7" />
-          <circle cx="496" cy="128" r="1.2" />
-          <circle cx="520" cy="48" r="1" />
-          <circle cx="62" cy="172" r="1.3" />
+        <rect width="560" height="440" fill={`url(#gkBg-${variant})`} />
+        <rect width="560" height="440" fill={`url(#gkDots-${variant})`} />
+        <circle cx="280" cy="195" r="220" fill={`url(#gkGlow-${variant})`} />
+
+        <!-- Subtle overhead desk lightbar -->
+        <line x1="152" y1="42" x2="408" y2="42" stroke="#d5deea" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+        <polygon points="152,44 408,44 480,126 80,126" fill="#e8d8b0" fill-opacity="0.06" />
+
+        <!-- Main code editor monitor -->
+        <g transform="translate(66, 98)">
+          <rect width="302" height="202" rx="10" fill="#0d1526" stroke="#7fa7d1" stroke-opacity="0.48" stroke-width="1.8" />
+          <!-- Top bar -->
+          <line x1="0" y1="26" x2="302" y2="26" stroke="#7fa7d1" stroke-opacity="0.22" />
+          <circle cx="15" cy="13" r="3" fill="#d97757" />
+          <circle cx="27" cy="13" r="3" fill="#c99749" />
+          <circle cx="39" cy="13" r="3" fill="#678772" />
+          <text x="58" y="16.5" font-family="JetBrains Mono, monospace" font-size="9" fill="#8ea4c0">runtime/loop.py</text>
+
+          <!-- File tree sidebar -->
+          <line x1="62" y1="26" x2="62" y2="202" stroke="#7fa7d1" stroke-opacity="0.16" />
+          <g fill="#6d84a3" fill-opacity="0.65">
+            <rect x="12" y="42" width="38" height="4" rx="2" />
+            <rect x="18" y="56" width="32" height="4" rx="2" fill="#d97757" fill-opacity="0.85" />
+            <rect x="18" y="70" width="28" height="4" rx="2" />
+            <rect x="12" y="88" width="34" height="4" rx="2" />
+            <rect x="18" y="102" width="30" height="4" rx="2" />
+          </g>
+
+          <!-- Syntax-highlighted code lines -->
+          <g stroke-linecap="round" stroke-width="4.5">
+            <line x1="80" y1="48" x2="128" y2="48" stroke="#f0a98c" />
+            <line x1="138" y1="48" x2="216" y2="48" stroke="#9ec0e0" />
+            <line x1="94" y1="68" x2="162" y2="68" stroke="#8bb59a" />
+            <line x1="172" y1="68" x2="248" y2="68" stroke="#d9e2ef" stroke-opacity="0.72" />
+            <line x1="94" y1="88" x2="146" y2="88" stroke="#f0a98c" />
+            <line x1="156" y1="88" x2="264" y2="88" stroke="#9ec0e0" stroke-opacity="0.8" />
+            <line x1="108" y1="108" x2="218" y2="108" stroke="#d9e2ef" stroke-opacity="0.65" />
+            <line x1="108" y1="128" x2="178" y2="128" stroke="#c99749" />
+            <line x1="188" y1="128" x2="254" y2="128" stroke="#8bb59a" />
+            <line x1="94" y1="148" x2="152" y2="148" stroke="#f0a98c" />
+            <line x1="80" y1="168" x2="188" y2="168" stroke="#9ec0e0" stroke-opacity="0.7" />
+          </g>
+          <!-- Monitor stand -->
+          <rect x="136" y="202" width="30" height="28" fill="#23324d" />
+          <rect x="106" y="228" width="90" height="7" rx="3" fill="#324669" />
         </g>
 
-        <!-- Glowing window -->
-        <rect x="172" y="64" width="216" height="252" fill="#e6cc86" fill-opacity="0.92" stroke="#523f32" stroke-width="6" rx="2" />
-        <line x1="280" y1="64" x2="280" y2="316" stroke="#6c513e" stroke-width="4" />
-        <line x1="172" y1="194" x2="388" y2="194" stroke="#6c513e" stroke-width="4" />
-        <!-- Subtle geometric code lines inside lit window -->
-        <g stroke="#7a5e2f" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round">
-          <line x1="194" y1="104" x2="246" y2="104" />
-          <line x1="194" y1="122" x2="262" y2="122" />
-          <line x1="208" y1="140" x2="254" y2="140" />
-          <line x1="298" y1="226" x2="362" y2="226" />
-          <line x1="308" y1="244" x2="352" y2="244" />
+        <!-- Secondary telemetry monitor -->
+        <g transform="translate(384, 134)">
+          <rect width="118" height="166" rx="9" fill="#0d1526" stroke="#7fa7d1" stroke-opacity="0.42" stroke-width="1.6" />
+          <text x="12" y="21" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#8bb59a">P99 LATENCY</text>
+          <polyline points="12,80 28,68 44,74 60,46 76,58 92,40 106,50" fill="none" stroke="#f0a98c" stroke-width="1.8" stroke-linejoin="round" />
+          <line x1="12" y1="96" x2="106" y2="96" stroke="#7fa7d1" stroke-opacity="0.2" />
+          <text x="12" y="116" font-family="JetBrains Mono, monospace" font-size="8" fill="#7f93ad">QPS  : 4.2k</text>
+          <text x="12" y="132" font-family="JetBrains Mono, monospace" font-size="8" fill="#8bb59a">ERR  : 0.02%</text>
+          <text x="12" y="148" font-family="JetBrains Mono, monospace" font-size="8" fill="#9ec0e0">MEM  : 61%</text>
+          <rect x="48" y="166" width="22" height="28" fill="#23324d" />
+          <rect x="30" y="192" width="58" height="7" rx="3" fill="#324669" />
         </g>
 
-        <!-- Terracotta / crimson geometric curtains -->
-        <polygon points="122,52 198,52 184,326 106,326" fill="#9f4b41" />
-        <polygon points="122,52 198,52 184,326 106,326" fill={`url(#nCurtain-${variant})`} />
-        <polygon points="362,52 438,52 454,326 376,326" fill="#9f4b41" />
-        <polygon points="362,52 438,52 454,326 376,326" fill={`url(#nCurtain-${variant})`} />
-
-        <!-- Desk & warm light pool -->
-        <rect x="0" y="324" width="560" height="116" fill="#3a2f29" />
-        <polygon points="172,324 388,324 470,440 90,440" fill="#dfc484" fill-opacity="0.82" />
-        <!-- Open notebook & teacup silhouettes -->
-        <rect x="234" y="310" width="44" height="14" rx="2" fill="#f5f1e6" stroke="#4a392d" stroke-width="1.5" />
-        <rect x="304" y="302" width="22" height="22" rx="3" fill="#e9e4d8" stroke="#4a392d" stroke-width="1.5" />
-        <!-- Desk lamp glow -->
-        <circle cx="486" cy="245" r="78" fill={`url(#nLamp-${variant})`} />
-        <path d="M 468 258 L 504 258 L 494 228 L 478 228 Z" fill="#d97757" />
-        <line x1="486" y1="258" x2="486" y2="324" stroke="#f0d9a2" stroke-width="2.5" />
+        <!-- Desk surface + minimal keyboard silhouette -->
+        <rect x="0" y="334" width="560" height="106" fill="#0c1424" />
+        <line x1="0" y1="334" x2="560" y2="334" stroke="#7fa7d1" stroke-opacity="0.28" stroke-width="1.2" />
+        <polygon points="104,352 346,352 362,386 88,386" fill="#18253d" stroke="#7fa7d1" stroke-opacity="0.34" stroke-width="1.2" />
+        <line x1="118" y1="364" x2="332" y2="364" stroke="#d9e2ef" stroke-opacity="0.26" stroke-width="3" stroke-dasharray="10 5" />
+        <line x1="112" y1="375" x2="338" y2="375" stroke="#d9e2ef" stroke-opacity="0.2" stroke-width="3" stroke-dasharray="14 6" />
+        <!-- Minimal mouse -->
+        <rect x="386" y="356" width="24" height="32" rx="12" fill="#18253d" stroke="#7fa7d1" stroke-opacity="0.34" stroke-width="1.2" />
+        <line x1="398" y1="361" x2="398" y2="369" stroke="#f0a98c" stroke-width="1.6" />
+        <!-- Technical corner label -->
+        <text x="24" y="28" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#9fb9d6" fill-opacity="0.55">DEV.LOG / NIGHT_MODE</text>
       </>
     ) : (
       <>
-        <rect width="1120" height="340" fill={`url(#nSky-${variant})`} />
-        <rect width="1120" height="340" fill={`url(#nHatch-${variant})`} />
-        <g fill="#f2ecd9" fill-opacity="0.72">
-          <circle cx="110" cy="60" r="1.6" />
-          <circle cx="240" cy="120" r="1.3" />
-          <circle cx="310" cy="48" r="1.2" />
-          <circle cx="820" cy="70" r="1.6" />
-          <circle cx="940" cy="110" r="1.2" />
-          <circle cx="1010" cy="52" r="1.5" />
+        <rect width="1120" height="340" fill={`url(#gkBg-${variant})`} />
+        <rect width="1120" height="340" fill={`url(#gkDots-${variant})`} />
+        <circle cx="560" cy="170" r="340" fill={`url(#gkGlow-${variant})`} />
+
+        <!-- Left mini topology board -->
+        <g transform="translate(88, 72)" font-family="JetBrains Mono, monospace">
+          <rect width="232" height="196" rx="10" fill="#132038" stroke="#7fa7d1" stroke-opacity="0.32" stroke-width="1.4" />
+          <text x="16" y="24" font-size="9.5" fill="#8ea4c0">SYSTEM TOPOLOGY</text>
+          <line x1="56" y1="78" x2="116" y2="118" stroke="#7fa7d1" stroke-opacity="0.45" />
+          <line x1="116" y1="118" x2="180" y2="74" stroke="#f0a98c" stroke-opacity="0.7" />
+          <line x1="116" y1="118" x2="176" y2="156" stroke="#8bb59a" stroke-opacity="0.6" />
+          <circle cx="56" cy="78" r="11" fill="#1e3152" stroke="#9ec0e0" stroke-width="1.5" />
+          <circle cx="116" cy="118" r="13" fill="#1e3152" stroke="#f0a98c" stroke-width="1.8" />
+          <circle cx="180" cy="74" r="10" fill="#1e3152" stroke="#7fa7d1" stroke-width="1.5" />
+          <circle cx="176" cy="156" r="10" fill="#1e3152" stroke="#8bb59a" stroke-width="1.5" />
+          <text x="16" y="180" font-size="8.5" fill="#6f87a6">nodes: 4 · status: synced</text>
         </g>
-        <!-- Node graph constellations -->
-        <g stroke="#7fa7d1" stroke-opacity="0.22" stroke-width="1">
-          <line x1="110" y1="60" x2="240" y2="120" />
-          <line x1="240" y1="120" x2="310" y2="48" />
-          <line x1="820" y1="70" x2="940" y2="110" />
-          <line x1="940" y1="110" x2="1010" y2="52" />
+
+        <!-- Center wide terminal editor -->
+        <g transform="translate(362, 56)">
+          <rect width="396" height="228" rx="12" fill="#0c1424" stroke="#7fa7d1" stroke-opacity="0.52" stroke-width="1.8" />
+          <line x1="0" y1="30" x2="396" y2="30" stroke="#7fa7d1" stroke-opacity="0.22" />
+          <circle cx="18" cy="15" r="3.5" fill="#d97757" />
+          <circle cx="32" cy="15" r="3.5" fill="#c99749" />
+          <circle cx="46" cy="15" r="3.5" fill="#678772" />
+          <text x="68" y="19" font-family="JetBrains Mono, monospace" font-size="10" fill="#9eb4cf">feichaoyu@notes:~/posts</text>
+
+          <g stroke-linecap="round" stroke-width="5">
+            <line x1="28" y1="58" x2="96" y2="58" stroke="#f0a98c" />
+            <line x1="110" y1="58" x2="236" y2="58" stroke="#9ec0e0" />
+            <line x1="48" y1="84" x2="152" y2="84" stroke="#8bb59a" />
+            <line x1="166" y1="84" x2="296" y2="84" stroke="#d9e2ef" stroke-opacity="0.68" />
+            <line x1="48" y1="110" x2="128" y2="110" stroke="#f0a98c" />
+            <line x1="142" y1="110" x2="328" y2="110" stroke="#9ec0e0" stroke-opacity="0.82" />
+            <line x1="68" y1="136" x2="262" y2="136" stroke="#d9e2ef" stroke-opacity="0.55" />
+            <line x1="48" y1="162" x2="196" y2="162" stroke="#c99749" />
+            <line x1="28" y1="190" x2="138" y2="190" stroke="#8bb59a" />
+          </g>
         </g>
-        <!-- Wide lit window -->
-        <rect x="440" y="34" width="240" height="236" fill="#e6cc86" fill-opacity="0.92" stroke="#523f32" stroke-width="6" />
-        <line x1="560" y1="34" x2="560" y2="270" stroke="#6c513e" stroke-width="4" />
-        <line x1="440" y1="154" x2="680" y2="154" stroke="#6c513e" stroke-width="4" />
-        <polygon points="390,26 462,26 446,276 372,276" fill="#9f4b41" />
-        <polygon points="390,26 462,26 446,276 372,276" fill={`url(#nCurtain-${variant})`} />
-        <polygon points="658,26 730,26 748,276 674,276" fill="#9f4b41" />
-        <polygon points="658,26 730,26 748,276 674,276" fill={`url(#nCurtain-${variant})`} />
-        <!-- Desk -->
-        <rect x="0" y="270" width="1120" height="70" fill="#3a2f29" />
-        <polygon points="440,270 680,270 760,340 360,340" fill="#dfc484" fill-opacity="0.82" />
+
+        <!-- Right telemetry panel -->
+        <g transform="translate(800, 72)" font-family="JetBrains Mono, monospace">
+          <rect width="232" height="196" rx="10" fill="#132038" stroke="#7fa7d1" stroke-opacity="0.32" stroke-width="1.4" />
+          <text x="16" y="24" font-size="9.5" fill="#8bb59a">RETRIEVAL EVAL</text>
+          <polyline points="18,128 52,110 86,118 120,76 154,90 188,58 214,68" fill="none" stroke="#f0a98c" stroke-width="2" stroke-linejoin="round" />
+          <polyline points="18,142 52,132 86,126 120,104 154,108 188,88 214,94" fill="none" stroke="#7fa7d1" stroke-width="1.6" stroke-dasharray="4 3" />
+          <text x="16" y="168" font-size="9" fill="#9ec0e0">Recall@5: 0.94  NDCG@5: 0.87</text>
+        </g>
+
+        <!-- Subtle bottom baseline -->
+        <line x1="0" y1="306" x2="1120" y2="306" stroke="#7fa7d1" stroke-opacity="0.22" />
       </>
     )}
   </svg>
@@ -116,21 +166,21 @@ const { variant = 'card', label } = Astro.props;
     overflow: hidden;
     border-radius: var(--radius-lg);
     border: 1px solid var(--rule);
-    background: #1b263d;
+    background: #111b2e;
   }
 
   .night-scene--card {
     aspect-ratio: 5 / 4;
     width: 100%;
-    box-shadow: 0 18px 44px rgba(15, 22, 36, 0.14);
+    box-shadow: 0 18px 44px rgba(15, 22, 36, 0.16);
   }
 
   .night-scene--banner {
     width: 100%;
     aspect-ratio: 1120 / 340;
     min-height: 180px;
-    max-height: 290px;
-    box-shadow: 0 14px 36px rgba(15, 22, 36, 0.14);
+    max-height: 280px;
+    box-shadow: 0 16px 40px rgba(15, 22, 36, 0.16);
   }
 
   .night-scene svg {
@@ -144,13 +194,13 @@ const { variant = 'card', label } = Astro.props;
     bottom: 1rem;
     padding: 0.28rem 0.85rem;
     border-radius: 999px;
-    background: rgba(15, 22, 36, 0.56);
+    background: rgba(15, 22, 36, 0.68);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: #f4efe3;
     font-family: var(--sans);
     font-size: 0.82rem;
     letter-spacing: 0.04em;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
   }
 </style>

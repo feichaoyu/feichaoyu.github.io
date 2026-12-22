@@ -13,23 +13,6 @@ const posts = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string(),
-    year: z.string(),
-    role: z.string(),
-    status: z.string(),
-    stack: z.array(z.string()).default([]),
-    summary: z.string(),
-    repoUrl: z.string().url().optional(),
-    demoUrl: z.string().url().optional(),
-    accent: z.string().default('#56789e'),
-    order: z.number().default(99),
-  }),
-});
-
 const books = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/books' }),
   schema: z.object({
@@ -48,4 +31,4 @@ const books = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, books };
+export const collections = { posts, books };

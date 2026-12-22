@@ -13,10 +13,6 @@ const posts = (await getCollection('posts')).sort(
 );
 const recentPosts = posts.slice(0, 4);
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order
-);
-
 const books = (await getCollection('books')).sort(
   (a, b) => a.data.order - b.data.order
 );
@@ -28,7 +24,7 @@ function formatMonthDay(date: Date): string {
 
 <BaseLayout title={SITE.title} description={SITE.description} pageTheme="light" showFooter={false}>
   <main>
-    <!-- Band 1: Daylight Hero -->
+    <!-- Band 1: Geek Blueprint Hero -->
     <section class="day-band" data-nav-zone="day">
       <HeroBlueprintScene variant="hero" />
     </section>
@@ -43,7 +39,7 @@ function formatMonthDay(date: Date): string {
           <h2 class="story-heading">关于</h2>
           <p class="story-lead">
             你好，我是 <strong>{SITE.name}</strong>，一名长期关注<strong>后端系统</strong>与 <strong>AI 工程</strong>的开发者。
-            这里记录我写给未来的技术笔记、开源实践与真正改变思考方式的书。
+            这里记录我写给未来的技术笔记、系统拆解与真正改变思考方式的书。
           </p>
           <ul class="focus-list">
             {SITE.focusAreas.map((item) => (
@@ -81,68 +77,10 @@ function formatMonthDay(date: Date): string {
       </div>
     </section>
 
-    <!-- Dusk Transition: Daylight -> Deep-Sea Night -->
+    <!-- Signal Transition: Daylight -> Deep-Sea Night -->
     <DuskTransition direction="to-night" />
 
-    <!-- Band 4: Projects Theater (Night) -->
-    <section id="projects-section" class="night-band theater-band" data-nav-zone="night">
-      <!-- Subtle crimson/terracotta curtain valance homage -->
-      <div class="theater-valance" aria-hidden="true"></div>
-
-      <div class="container theater-inner reveal">
-        <div class="theater-head">
-          <div>
-            <h2 class="story-heading story-heading--inline">项目</h2>
-            <span class="theater-tagline">把想法落成边界清晰、跑得稳的系统</span>
-          </div>
-          <a href="/projects/" class="text-link">全部项目</a>
-        </div>
-
-        <div class="carousel-wrap" data-carousel>
-          <div class="carousel-track" data-carousel-track role="list" aria-label="代表项目">
-            {projects.map((proj, idx) => (
-              <a
-                href={`/projects/${proj.id}/`}
-                class="proj-card"
-                role="listitem"
-                style={`--proj-accent: ${proj.data.accent};`}
-              >
-                <div class="proj-card__canvas">
-                  <div class="proj-card__grid" aria-hidden="true"></div>
-                  <div class="proj-card__index">0{idx + 1} / {proj.data.year}</div>
-                  <div class="proj-card__title">{proj.data.title}</div>
-                  <div class="proj-card__subtitle">{proj.data.subtitle}</div>
-                  <div class="proj-card__stack">
-                    {proj.data.stack.slice(0, 3).map((s) => (
-                      <span>{s}</span>
-                    ))}
-                  </div>
-                </div>
-                <div class="proj-card__meta">
-                  <span>{proj.data.role}</span>
-                  <span>{proj.data.status}</span>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <div class="carousel-controls">
-            <button type="button" class="glass-circle carousel-btn" data-carousel-prev aria-label="上一个项目">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <button type="button" class="glass-circle carousel-btn" data-carousel-next aria-label="下一个项目">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Band 5: Workbench (Night, homage to Screening Room) -->
+    <!-- Band 4: Workbench (Night) -->
     <section id="workbench-section" class="night-band workbench-band" data-nav-zone="night">
       <div class="container reveal">
         <div class="workbench-head">
@@ -153,10 +91,10 @@ function formatMonthDay(date: Date): string {
       </div>
     </section>
 
-    <!-- Dawn Transition: Night -> Daylight -->
+    <!-- Signal Transition: Night -> Daylight -->
     <DuskTransition direction="to-day" />
 
-    <!-- Band 6: Bookshelf & Minimal Home Footer -->
+    <!-- Band 5: Bookshelf & Minimal Home Footer -->
     <section id="books-section" class="day-band books-band" data-nav-zone="day">
       <div class="container reveal">
         <div class="books-layout">
@@ -165,14 +103,34 @@ function formatMonthDay(date: Date): string {
             <p class="story-sub">读给世界的系统，从这些经典开始</p>
             <a href="/books/" class="text-link">全部书架</a>
           </div>
-          <div class="books-window" aria-hidden="true">
-            <svg viewBox="0 0 320 220" width="260">
-              <rect x="44" y="16" width="232" height="188" rx="4" fill="#c9dce8" stroke="#9b7b5d" stroke-width="8" />
-              <line x1="160" y1="16" x2="160" y2="204" stroke="#9b7b5d" stroke-width="6" />
-              <line x1="44" y1="112" x2="276" y2="112" stroke="#9b7b5d" stroke-width="6" />
-              <circle cx="195" cy="126" r="46" fill="#779a6b" opacity="0.88" />
-              <circle cx="148" cy="150" r="34" fill="#688b5d" opacity="0.86" />
-              <circle cx="222" cy="152" r="28" fill="#84a877" opacity="0.86" />
+          <!-- Geek knowledge-graph / B-Tree index badge -->
+          <div class="books-graph" aria-hidden="true">
+            <svg viewBox="0 0 280 180" width="250">
+              <defs>
+                <pattern id="kgGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#3c5876" stroke-opacity="0.1" />
+                </pattern>
+              </defs>
+              <rect x="8" y="8" width="264" height="164" rx="12" fill="#e8edf2" stroke="#3c5876" stroke-opacity="0.28" stroke-width="1.2" />
+              <rect x="8" y="8" width="264" height="164" rx="12" fill="url(#kgGrid)" />
+              <g stroke="#3c5876" stroke-opacity="0.48" stroke-width="1.5">
+                <line x1="140" y1="48" x2="72" y2="96" />
+                <line x1="140" y1="48" x2="208" y2="96" />
+                <line x1="72" y1="96" x2="48" y2="140" />
+                <line x1="72" y1="96" x2="108" y2="140" />
+                <line x1="208" y1="96" x2="176" y2="140" />
+                <line x1="208" y1="96" x2="232" y2="140" />
+              </g>
+              <g>
+                <circle cx="140" cy="48" r="11" fill="#d97757" stroke="#faf9f5" stroke-width="2" />
+                <circle cx="72" cy="96" r="9" fill="#354b6e" stroke="#faf9f5" stroke-width="2" />
+                <circle cx="208" cy="96" r="9" fill="#4a6b5b" stroke="#faf9f5" stroke-width="2" />
+                <circle cx="48" cy="140" r="6" fill="#56789e" />
+                <circle cx="108" cy="140" r="6" fill="#56789e" />
+                <circle cx="176" cy="140" r="6" fill="#678772" />
+                <circle cx="232" cy="140" r="6" fill="#b8893f" />
+              </g>
+              <text x="22" y="29" font-family="JetBrains Mono, monospace" font-size="9" fill="#3c5876" fill-opacity="0.65">KNOWLEDGE.BTREE</text>
             </svg>
           </div>
         </div>
@@ -198,30 +156,6 @@ function formatMonthDay(date: Date): string {
   </main>
 </BaseLayout>
 
-<script>
-  function initCarousel() {
-    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((wrap) => {
-      if (wrap.dataset.carouselInit === '1') return;
-      wrap.dataset.carouselInit = '1';
-
-      const track = wrap.querySelector<HTMLElement>('[data-carousel-track]');
-      const prev = wrap.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-      const next = wrap.querySelector<HTMLButtonElement>('[data-carousel-next]');
-      if (!track) return;
-
-      const step = () => Math.max(320, track.clientWidth * 0.65);
-      prev?.addEventListener('click', () => {
-        track.scrollBy({ left: -step(), behavior: 'smooth' });
-      });
-      next?.addEventListener('click', () => {
-        track.scrollBy({ left: step(), behavior: 'smooth' });
-      });
-    });
-  }
-
-  document.addEventListener('astro:page-load', initCarousel);
-</script>
-
 <style>
   .story-band {
     background: var(--paper);
@@ -246,11 +180,6 @@ function formatMonthDay(date: Date): string {
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
-  }
-
-  .story-heading--inline {
-    display: inline;
-    margin-right: 1rem;
   }
 
   .story-sub {
@@ -322,176 +251,10 @@ function formatMonthDay(date: Date): string {
     color: var(--ink-soft);
   }
 
-  /* Theater night band */
-  .theater-band {
-    background: #141f36;
-    position: relative;
-    padding: clamp(3.5rem, 8vw, 6.2rem) 0 clamp(3rem, 7vw, 5rem);
-    overflow: hidden;
-  }
-
-  .theater-valance {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 36px;
-    background:
-      radial-gradient(48px 34px at 48px 0px, #7b2d2e 96%, transparent 100%) 0 0 / 96px 36px repeat-x;
-    opacity: 0.85;
-    pointer-events: none;
-  }
-
-  .theater-inner {
-    position: relative;
-    z-index: 1;
-  }
-
-  .theater-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 2.1rem;
-  }
-
-  .theater-tagline {
-    font-family: var(--sans);
-    font-size: 0.95rem;
-    color: var(--ink-soft);
-  }
-
-  .carousel-wrap {
-    position: relative;
-  }
-
-  .carousel-track {
-    display: flex;
-    gap: 1.25rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 0.75rem;
-    scrollbar-width: none;
-  }
-
-  .carousel-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .proj-card {
-    flex: 0 0 clamp(280px, 36vw, 410px);
-    scroll-snap-align: start;
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    color: var(--ink);
-  }
-
-  .proj-card__canvas {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(241, 238, 230, 0.14);
-    background:
-      radial-gradient(85% 95% at 88% 12%, color-mix(in srgb, var(--proj-accent) 42%, transparent), transparent 68%),
-      linear-gradient(155deg, #1b2a47 0%, #10182b 100%);
-    padding: 1.35rem 1.4rem;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition: transform 0.55s var(--ease-out), border-color 0.35s ease;
-  }
-
-  .proj-card:hover .proj-card__canvas {
-    transform: translateY(-4px);
-    border-color: rgba(240, 169, 140, 0.45);
-  }
-
-  .proj-card__grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(241, 238, 230, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(241, 238, 230, 0.05) 1px, transparent 1px);
-    background-size: 26px 26px;
-    pointer-events: none;
-  }
-
-  .proj-card__index {
-    position: relative;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    color: #b7c2d4;
-  }
-
-  .proj-card__title {
-    position: relative;
-    margin-top: 0.7rem;
-    font-family: var(--serif);
-    font-size: clamp(1.35rem, 2.2vw, 1.72rem);
-    font-weight: 700;
-    color: #f4f1ea;
-    line-height: 1.2;
-  }
-
-  .proj-card__subtitle {
-    position: relative;
-    margin-top: 0.35rem;
-    font-family: var(--sans);
-    font-size: 0.88rem;
-    color: #b5becc;
-    line-height: 1.5;
-  }
-
-  .proj-card__stack {
-    position: relative;
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .proj-card__stack span {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    padding: 0.18rem 0.52rem;
-    border-radius: 6px;
-    background: rgba(241, 238, 230, 0.08);
-    border: 1px solid rgba(241, 238, 230, 0.14);
-    color: #e4e8f0;
-  }
-
-  .proj-card__meta {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 0.76rem;
-    color: var(--ink-soft);
-    padding-inline: 0.15rem;
-  }
-
-  .carousel-controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.65rem;
-    margin-top: 0.9rem;
-  }
-
-  .carousel-btn {
-    width: 38px;
-    height: 38px;
-    background: rgba(241, 238, 230, 0.1);
-    border-color: rgba(241, 238, 230, 0.2);
-    color: #f1eee6;
-  }
-
   /* Workbench night band */
   .workbench-band {
     background: #141f36;
-    padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(4rem, 9vw, 6.5rem);
+    padding: clamp(4.2rem, 8.5vw, 6.2rem) 0 clamp(4.2rem, 8.5vw, 6.5rem);
   }
 
   .workbench-head {
@@ -520,9 +283,9 @@ function formatMonthDay(date: Date): string {
     margin-bottom: 1.5rem;
   }
 
-  .books-window {
+  .books-graph {
     flex-shrink: 0;
-    opacity: 0.92;
+    opacity: 0.95;
   }
 
   .books-hint {
@@ -579,7 +342,7 @@ function formatMonthDay(date: Date): string {
       grid-template-columns: 1fr;
     }
 
-    .books-window {
+    .books-graph {
       display: none;
     }
   }
