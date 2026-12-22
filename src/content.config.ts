@@ -13,6 +13,20 @@ const posts = defineCollection({
   }),
 });
 
+const courses = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/courses' }),
+  schema: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    category: z.string(),
+    level: z.string(),
+    summary: z.string(),
+    lessons: z.array(z.string()).default([]),
+    accent: z.string().default('#56789e'),
+    order: z.number().default(99),
+  }),
+});
+
 const books = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/books' }),
   schema: z.object({
@@ -31,4 +45,4 @@ const books = defineCollection({
   }),
 });
 
-export const collections = { posts, books };
+export const collections = { posts, courses, books };

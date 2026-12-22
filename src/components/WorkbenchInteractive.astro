@@ -170,6 +170,7 @@ const views = [
     <div class="wb-chips" data-wb-chips hidden>
       <button type="button" class="wb-chip" data-cmd="whoami">whoami</button>
       <button type="button" class="wb-chip" data-cmd="stack --ai">stack --ai</button>
+      <button type="button" class="wb-chip" data-cmd="ls courses">ls courses</button>
       <button type="button" class="wb-chip" data-cmd="ls posts">ls posts</button>
       <button type="button" class="wb-chip" data-cmd="ping future">ping future</button>
       <button type="button" class="wb-chip" data-cmd="clear">clear</button>
@@ -203,9 +204,15 @@ const views = [
       '可用命令：',
       '  whoami       - 查看站主简介',
       '  stack --ai   - 查看后端与 AI 技术栈',
+      '  ls courses   - 列出体系化课程合集',
       '  ls posts     - 列出近期技术文章',
       '  ping future  - 发送一条信号给未来',
       '  clear        - 清空屏幕输出',
+    ],
+    'ls courses': [
+      '01. AI Agent 工程实战            (2 讲)',
+      '02. 生产级 RAG 检索与评测指南     (2 讲)',
+      '03. 高并发分布式后端核心防线      (2 讲)',
     ],
     whoami: [
       'CY',
@@ -218,9 +225,11 @@ const views = [
       'search  : BM25 + Dense Vector + RRF + Rerank',
     ],
     'ls posts': [
+      '2026-12  Agent 上下文与记忆分层',
       '2026-12  Agent 运行时设计：从 Tool Loop 到状态隔离',
       '2026-11  高并发交易链路中的幂等性防线',
       '2026-10  面向生产环境的 RAG 检索评估',
+      '2026-10  RAG 文档切片与索引流水线',
       '2026-09  写给未来的代码：系统复杂度的克制与边界',
     ],
     'ping future': [

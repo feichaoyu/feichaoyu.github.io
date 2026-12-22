@@ -7,7 +7,7 @@ export const SITE = {
   title: 'CY · 写给未来的代码，读给世界的系统',
   taglineLine1: '写给未来的代码',
   taglineLine2: '读给世界的系统',
-  description: '后端与 AI 工程实践笔记、工作台与技术书单。',
+  description: '后端与 AI 工程实践笔记、体系化课程合集与技术书单。',
   focusAreas: [
     '分布式后端与事务一致性',
     'AI Agent 运行时与工具编排',
@@ -16,6 +16,7 @@ export const SITE = {
   ],
   nav: [
     { key: 'posts', label: '文章', href: '/posts/' },
+    { key: 'courses', label: '课程', href: '/courses/' },
     { key: 'books', label: '书架', href: '/books/' },
     { key: 'about', label: '关于', href: '/about/' },
   ] as const,

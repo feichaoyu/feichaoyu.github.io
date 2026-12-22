@@ -1,0 +1,256 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  const posts = await getCollection('posts');
+  const postById = new Map(posts.map((p) => [p.id, p]));
+
+  return courses.map((course) => ({
+    params: { slug: course.id },
+    props: {
+      course,
+      lessons: course.data.lessons
+        .map((slug) => postById.get(slug))
+        .filter((p): p is (typeof posts)[number] => Boolean(p)),
+    },
+  }));
+}
+
+const { course, lessons } = Astro.props;
+const { Content } = await render(course);
+const firstLesson = lessons[0];
+---
+
+<BaseLayout
+  title={`${course.data.title} · 课程 · ${SITE.name}`}
+  description={course.data.summary}
+  pageTheme="night"
+  activeNav="courses"
+  backHref="/courses/"
+  backLabel="回到课程"
+  footerHref="/courses/"
+  footerLabel="回到全部课程"
+>
+  <main class="course-detail container">
+    <header class="cd-hero" style={`--accent: ${course.data.accent};`}>
+      <div class="cd-meta">
+        <span>{course.data.category}</span>
+        <span aria-hidden="true">·</span>
+        <span>{course.data.level}</span>
+        <span aria-hidden="true">·</span>
+        <span>共 {lessons.length} 讲</span>
+      </div>
+      <h1>{course.data.title}</h1>
+      <p class="cd-sub">{course.data.subtitle}</p>
+      <p class="cd-summary">{course.data.summary}</p>
+      {firstLesson && (
+        <a href={`/posts/${firstLesson.id}/`} class="cd-start-btn">
+          从第 01 讲开始阅读 →
+        </a>
+      )}
+    </header>
+
+    <article class="prose cd-intro">
+      <Content />
+    </article>
+
+    <section class="cd-syllabus" aria-label="课程合集目录">
+      <div class="cd-syllabus__head">
+        <h2>课程合集目录</h2>
+        <span>共 {lessons.length} 讲</span>
+      </div>
+
+      <ol class="cd-list">
+        {lessons.map((lesson, idx) => (
+          <li>
+            <a href={`/posts/${lesson.id}/`} class="cd-item">
+              <span class="cd-item__no">0{idx + 1}</span>
+              <div class="cd-item__body">
+                <h3>{lesson.data.title}</h3>
+                <p>{lesson.data.description}</p>
+                <div class="cd-item__tags">
+                  {lesson.data.tags.map((t) => (
+                    <span class="tag-chip">{t}</span>
+                  ))}
+                  {lesson.data.readingTime && (
+                    <span class="cd-item__time">约 {lesson.data.readingTime}</span>
+                  )}
+                </div>
+              </div>
+              <span class="cd-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .course-detail {
+    padding-top: 5.8rem;
+    padding-bottom: 2rem;
+    max-width: 820px;
+  }
+
+  .cd-hero {
+    padding: clamp(1.9rem, 4vw, 2.8rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(241, 238, 230, 0.14);
+    background:
+      radial-gradient(70% 80% at 88% 10%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 68%),
+      #17233b;
+    margin-bottom: 2.3rem;
+  }
+
+  .cd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #9ba8bd;
+    margin-bottom: 0.8rem;
+  }
+
+  .cd-hero h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.95rem, 4vw, 2.65rem);
+    color: #f6f3ec;
+  }
+
+  .cd-sub {
+    margin: 0.35rem 0 0;
+    font-family: var(--sans);
+    font-size: 1.02rem;
+    color: var(--clay-text);
+  }
+
+  .cd-summary {
+    margin: 1rem 0 1.45rem;
+    font-family: var(--sans);
+    font-size: 0.96rem;
+    line-height: 1.78;
+    color: #c2cad8;
+  }
+
+  .cd-start-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    background: #f1eee6;
+    color: #141f36;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .cd-start-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  .cd-intro {
+    margin-bottom: 2.6rem;
+  }
+
+  .cd-syllabus__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgba(241, 238, 230, 0.14);
+  }
+
+  .cd-syllabus__head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.42rem;
+  }
+
+  .cd-syllabus__head span {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .cd-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cd-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1.15rem;
+    align-items: start;
+    padding: 1.35rem 1.45rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(241, 238, 230, 0.12);
+    background: #17233b;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+  }
+
+  .cd-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(240, 169, 140, 0.5);
+  }
+
+  .cd-item__no {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #f0a98c;
+    padding-top: 0.1rem;
+  }
+
+  .cd-item__body h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    color: #f4f1ea;
+    line-height: 1.4;
+  }
+
+  .cd-item__body p {
+    margin: 0.45rem 0 0.85rem;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #aeb8c9;
+  }
+
+  .cd-item__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .cd-item__time {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: #8f9eb5;
+    margin-left: 0.25rem;
+  }
+
+  .cd-item__arrow {
+    font-family: var(--sans);
+    color: var(--ink-soft);
+    padding-top: 0.2rem;
+  }
+</style>

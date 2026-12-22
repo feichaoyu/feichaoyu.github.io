@@ -9,17 +9,53 @@ export async function getStaticPaths() {
   const posts = (await getCollection('posts')).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );
-  return posts.map((post, idx) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      prevPost: idx < posts.length - 1 ? posts[idx + 1] : null,
-      nextPost: idx > 0 ? posts[idx - 1] : null,
-    },
-  }));
+  const courses = await getCollection('courses');
+  const postById = new Map(posts.map((p) => [p.id, p]));
+
+  return posts.map((post, idx) => {
+    const matchedCourse = courses.find((c) => c.data.lessons.includes(post.id)) || null;
+    let courseContext: null | {
+      courseSlug: string;
+      courseTitle: string;
+      lessonIndex: number;
+      lessonTotal: number;
+      prevLesson: { slug: string; title: string } | null;
+      nextLesson: { slug: string; title: string } | null;
+    } = null;
+
+    if (matchedCourse) {
+      const lessonIdx = matchedCourse.data.lessons.indexOf(post.id);
+      const prevSlug = lessonIdx > 0 ? matchedCourse.data.lessons[lessonIdx - 1] : null;
+      const nextSlug =
+        lessonIdx >= 0 && lessonIdx < matchedCourse.data.lessons.length - 1
+          ? matchedCourse.data.lessons[lessonIdx + 1]
+          : null;
+      const prevObj = prevSlug ? postById.get(prevSlug) : null;
+      const nextObj = nextSlug ? postById.get(nextSlug) : null;
+
+      courseContext = {
+        courseSlug: matchedCourse.id,
+        courseTitle: matchedCourse.data.title,
+        lessonIndex: lessonIdx + 1,
+        lessonTotal: matchedCourse.data.lessons.length,
+        prevLesson: prevObj ? { slug: prevObj.id, title: prevObj.data.title } : null,
+        nextLesson: nextObj ? { slug: nextObj.id, title: nextObj.data.title } : null,
+      };
+    }
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        courseContext,
+        prevPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+        nextPost: idx > 0 ? posts[idx - 1] : null,
+      },
+    };
+  });
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, courseContext, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 
 const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMonth() + 1}月${post.data.pubDate.getDate()}日`;
@@ -29,10 +65,10 @@ const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMon
   title={`${post.data.title} · ${SITE.name}`}
   description={post.data.description}
   activeNav="posts"
-  backHref="/posts/"
-  backLabel="回到文章"
-  footerHref="/posts/"
-  footerLabel="回到全部文章"
+  backHref={courseContext ? `/courses/${courseContext.courseSlug}/` : '/posts/'}
+  backLabel={courseContext ? '回到课程' : '回到文章'}
+  footerHref={courseContext ? `/courses/${courseContext.courseSlug}/` : '/posts/'}
+  footerLabel={courseContext ? `回到课程《${courseContext.courseTitle}》` : '回到全部文章'}
 >
   <main class="post-page container">
     <div class="post-layout">
@@ -58,6 +94,23 @@ const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMon
               ))}
             </div>
           )}
+
+          {courseContext && (
+            <div class="course-banner-bar">
+              <div class="course-banner-bar__info">
+                <span class="course-banner-bar__badge">课程合集</span>
+                <a href={`/courses/${courseContext.courseSlug}/`} class="course-banner-bar__title">
+                  《{courseContext.courseTitle}》
+                </a>
+                <span class="course-banner-bar__step">
+                  第 {courseContext.lessonIndex} / {courseContext.lessonTotal} 讲
+                </span>
+              </div>
+              <a href={`/courses/${courseContext.courseSlug}/`} class="course-banner-bar__link">
+                课程大纲 →
+              </a>
+            </div>
+          )}
         </header>
 
         <div class="post-toc-inline">
@@ -68,24 +121,50 @@ const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMon
           <Content />
         </div>
 
-        <nav class="post-pager" aria-label="上下篇导航">
-          <div>
-            {prevPost && (
-              <a href={`/posts/${prevPost.id}/`} class="pager-link">
-                <span class="pager-label">← 上一篇</span>
-                <span class="pager-title">{prevPost.data.title}</span>
-              </a>
-            )}
-          </div>
-          <div class="pager-right">
-            {nextPost && (
-              <a href={`/posts/${nextPost.id}/`} class="pager-link">
-                <span class="pager-label">下一篇 →</span>
-                <span class="pager-title">{nextPost.data.title}</span>
-              </a>
-            )}
-          </div>
-        </nav>
+        {courseContext ? (
+          <nav class="post-pager" aria-label="课程讲次导航">
+            <div>
+              {courseContext.prevLesson && (
+                <a href={`/posts/${courseContext.prevLesson.slug}/`} class="pager-link">
+                  <span class="pager-label">← 上一讲</span>
+                  <span class="pager-title">{courseContext.prevLesson.title}</span>
+                </a>
+              )}
+            </div>
+            <div class="pager-right">
+              {courseContext.nextLesson ? (
+                <a href={`/posts/${courseContext.nextLesson.slug}/`} class="pager-link">
+                  <span class="pager-label">下一讲 →</span>
+                  <span class="pager-title">{courseContext.nextLesson.title}</span>
+                </a>
+              ) : (
+                <a href={`/courses/${courseContext.courseSlug}/`} class="pager-link">
+                  <span class="pager-label">本课程已读完</span>
+                  <span class="pager-title">返回《{courseContext.courseTitle}》 →</span>
+                </a>
+              )}
+            </div>
+          </nav>
+        ) : (
+          <nav class="post-pager" aria-label="上下篇导航">
+            <div>
+              {prevPost && (
+                <a href={`/posts/${prevPost.id}/`} class="pager-link">
+                  <span class="pager-label">← 上一篇</span>
+                  <span class="pager-title">{prevPost.data.title}</span>
+                </a>
+              )}
+            </div>
+            <div class="pager-right">
+              {nextPost && (
+                <a href={`/posts/${nextPost.id}/`} class="pager-link">
+                  <span class="pager-label">下一篇 →</span>
+                  <span class="pager-title">{nextPost.data.title}</span>
+                </a>
+              )}
+            </div>
+          </nav>
+        )}
       </article>
 
       <aside class="post-toc-aside">
@@ -153,6 +232,60 @@ const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMon
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
+  }
+
+  .course-banner-bar {
+    margin-top: 1.35rem;
+    padding: 0.72rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-family: var(--sans);
+    font-size: 0.86rem;
+  }
+
+  .course-banner-bar__info {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .course-banner-bar__badge {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 5px;
+    background: var(--blueprint-soft);
+    color: var(--blueprint);
+  }
+
+  .course-banner-bar__title {
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .course-banner-bar__title:hover {
+    color: var(--clay-text);
+  }
+
+  .course-banner-bar__step {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+  }
+
+  .course-banner-bar__link {
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    color: var(--clay-text);
+    text-decoration: none;
   }
 
   .post-toc-inline {

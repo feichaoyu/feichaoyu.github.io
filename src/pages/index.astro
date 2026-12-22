@@ -8,10 +8,20 @@ import WorkbenchInteractive from '@/components/WorkbenchInteractive.astro';
 import BookshelfInteractive from '@/components/BookshelfInteractive.astro';
 import { SITE } from '@/data/site';
 
-const posts = (await getCollection('posts')).sort(
+const allPosts = (await getCollection('posts')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
-const recentPosts = posts.slice(0, 4);
+const recentPosts = allPosts.slice(0, 4);
+const postById = new Map(allPosts.map((p) => [p.id, p]));
+
+const courses = (await getCollection('courses'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((course) => ({
+    ...course,
+    resolvedLessons: course.data.lessons
+      .map((slug) => postById.get(slug))
+      .filter((p): p is (typeof allPosts)[number] => Boolean(p)),
+  }));
 
 const books = (await getCollection('books')).sort(
   (a, b) => a.data.order - b.data.order
@@ -59,14 +69,13 @@ function formatMonthDay(date: Date): string {
         </div>
       </section>
 
-      <!-- Dual-column story sections (left holds measurement target on desktop) -->
+      <!-- Dual-column story sections -->
       <div class="container story-cols">
         <div class="story-target-col" aria-hidden="true">
           <div class="story-target" data-story-target></div>
         </div>
 
         <div class="story-text-col">
-          <!-- About section -->
           <section id="about-section" class="story-sec reveal" data-story-sec="about" data-story-label="关于">
             <div class="mobile-sec-art">
               <HeroBlueprintScene variant="card" label="关于" />
@@ -74,7 +83,7 @@ function formatMonthDay(date: Date): string {
             <h2 class="story-heading">关于</h2>
             <p class="story-lead">
               你好，我是 <strong>{SITE.name}</strong>，一名长期关注<strong>后端系统</strong>与 <strong>AI 工程</strong>的开发者。
-              这里记录我写给未来的技术笔记、系统拆解与真正改变思考方式的书。
+              这里记录我写给未来的技术笔记、系统课程与真正改变思考方式的书。
             </p>
             <ul class="focus-list">
               {SITE.focusAreas.map((item) => (
@@ -84,7 +93,6 @@ function formatMonthDay(date: Date): string {
             <a href="/about/" class="text-link">更多关于我</a>
           </section>
 
-          <!-- Posts section -->
           <section id="posts-section" class="story-sec reveal" data-story-sec="posts" data-story-label="文章">
             <div class="mobile-sec-art">
               <NightDeskScene variant="card" label="文章" />
@@ -112,7 +120,70 @@ function formatMonthDay(date: Date): string {
     <!-- Signal Transition: Daylight -> Deep-Sea Night -->
     <DuskTransition direction="to-night" />
 
-    <!-- Band 4: Workbench (Night) -->
+    <!-- Band 4: Courses Gallery (Night, replaces Projects theater) -->
+    <section id="courses-section" class="night-band courses-theater" data-nav-zone="night">
+      <!-- Geek precision drafting ruler divider -->
+      <div class="courses-ruler" aria-hidden="true"></div>
+
+      <div class="container courses-inner reveal">
+        <div class="courses-head">
+          <div>
+            <h2 class="story-heading story-heading--inline">课程</h2>
+            <span class="courses-tagline">把零散笔记串成系统化的知识路径</span>
+          </div>
+          <a href="/courses/" class="text-link">全部课程</a>
+        </div>
+
+        <div class="carousel-wrap" data-carousel>
+          <div class="carousel-track" data-carousel-track role="list" aria-label="课程合集">
+            {courses.map((course, idx) => (
+              <a
+                href={`/courses/${course.id}/`}
+                class="course-card"
+                role="listitem"
+                style={`--course-accent: ${course.data.accent};`}
+              >
+                <div class="course-card__canvas">
+                  <div class="course-card__grid" aria-hidden="true"></div>
+                  <div class="course-card__index">
+                    COURSE 0{idx + 1} · 共 {course.resolvedLessons.length} 讲
+                  </div>
+                  <div class="course-card__title">{course.data.title}</div>
+                  <div class="course-card__subtitle">{course.data.subtitle}</div>
+                  <ol class="course-card__lessons">
+                    {course.resolvedLessons.slice(0, 3).map((lesson, i) => (
+                      <li>
+                        <span>0{i + 1}</span>
+                        <span>{lesson.data.title}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div class="course-card__meta">
+                  <span>{course.data.category}</span>
+                  <span>{course.data.level}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div class="carousel-controls">
+            <button type="button" class="glass-circle carousel-btn" data-carousel-prev aria-label="上一门课程">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button type="button" class="glass-circle carousel-btn" data-carousel-next aria-label="下一门课程">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: Workbench (Night) -->
     <section id="workbench-section" class="night-band workbench-band" data-nav-zone="night">
       <div class="container reveal">
         <div class="workbench-head">
@@ -126,7 +197,7 @@ function formatMonthDay(date: Date): string {
     <!-- Signal Transition: Night -> Daylight -->
     <DuskTransition direction="to-day" />
 
-    <!-- Band 5: Bookshelf & Minimal Home Footer -->
+    <!-- Band 6: Bookshelf & Minimal Home Footer -->
     <section id="books-section" class="day-band books-band" data-nav-zone="day">
       <div class="container reveal">
         <div class="books-layout">
@@ -135,7 +206,6 @@ function formatMonthDay(date: Date): string {
             <p class="story-sub">读给世界的系统，从这些经典开始</p>
             <a href="/books/" class="text-link">全部书架</a>
           </div>
-          <!-- Geek knowledge-graph / B-Tree index badge -->
           <div class="books-graph" aria-hidden="true">
             <svg viewBox="0 0 280 180" width="250">
               <defs>
@@ -237,7 +307,6 @@ function formatMonthDay(date: Date): string {
       story.style.setProperty('--p', p.toFixed(4));
       story.style.setProperty('--f', f.toFixed(4));
 
-      // Switch active card based on viewport midline
       const mid = y + vh * 0.52;
       let activeKey = sections[0].dataset.storySec || 'about';
       let activeLabel = sections[0].dataset.storyLabel || '关于';
@@ -274,7 +343,30 @@ function formatMonthDay(date: Date): string {
     };
   }
 
-  document.addEventListener('astro:page-load', initStoryStage);
+  function initCarousel() {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((wrap) => {
+      if (wrap.dataset.carouselInit === '1') return;
+      wrap.dataset.carouselInit = '1';
+
+      const track = wrap.querySelector<HTMLElement>('[data-carousel-track]');
+      const prev = wrap.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+      const next = wrap.querySelector<HTMLButtonElement>('[data-carousel-next]');
+      if (!track) return;
+
+      const step = () => Math.max(320, track.clientWidth * 0.65);
+      prev?.addEventListener('click', () => {
+        track.scrollBy({ left: -step(), behavior: 'smooth' });
+      });
+      next?.addEventListener('click', () => {
+        track.scrollBy({ left: step(), behavior: 'smooth' });
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    initStoryStage();
+    initCarousel();
+  });
   document.addEventListener('astro:before-swap', () => {
     if ((window as any).__storyCleanup) {
       (window as any).__storyCleanup();
@@ -291,7 +383,6 @@ function formatMonthDay(date: Date): string {
     --f: 0;
   }
 
-  /* Desktop sticky shrinking frame */
   .story-stage {
     position: sticky;
     top: 0;
@@ -320,7 +411,6 @@ function formatMonthDay(date: Date): string {
     transition: opacity 0.85s cubic-bezier(0.4, 0, 0.6, 1);
   }
 
-  /* Hide duplicate inner hero overlay since real copy sits in .hero-copy-layer */
   .story-layer--hero :global(.hero-overlay) {
     display: none;
   }
@@ -352,11 +442,7 @@ function formatMonthDay(date: Date): string {
     box-shadow: none;
   }
 
-  .story-shell[data-active="about"] .story-layer--about {
-    opacity: 1;
-    z-index: 2;
-  }
-
+  .story-shell[data-active="about"] .story-layer--about,
   .story-shell[data-active="posts"] .story-layer--posts {
     opacity: 1;
     z-index: 2;
@@ -381,7 +467,6 @@ function formatMonthDay(date: Date): string {
     opacity: clamp(0, (var(--p, 0) - 0.68) * 3.125, 1);
   }
 
-  /* Hero copy layer floating over fullscreen canvas */
   .hero-copy-layer {
     position: relative;
     height: 100svh;
@@ -429,20 +514,9 @@ function formatMonthDay(date: Date): string {
   }
 
   @keyframes heroEmerge {
-    0% {
-      opacity: 0;
-      filter: blur(6px);
-      transform: translateY(10px);
-    }
-    60% {
-      opacity: 0.92;
-      filter: blur(1px);
-    }
-    100% {
-      opacity: 1;
-      filter: blur(0);
-      transform: translateY(0);
-    }
+    0% { opacity: 0; filter: blur(6px); transform: translateY(10px); }
+    60% { opacity: 0.92; filter: blur(1px); }
+    100% { opacity: 1; filter: blur(0); transform: translateY(0); }
   }
 
   .hero-scroll-hint {
@@ -474,7 +548,6 @@ function formatMonthDay(date: Date): string {
     50% { transform: translateY(6px); }
   }
 
-  /* Dual column story area */
   .story-cols {
     position: relative;
     z-index: 3;
@@ -520,6 +593,11 @@ function formatMonthDay(date: Date): string {
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
+  }
+
+  .story-heading--inline {
+    display: inline;
+    margin-right: 1rem;
   }
 
   .story-sub {
@@ -591,10 +669,192 @@ function formatMonthDay(date: Date): string {
     color: var(--ink-soft);
   }
 
+  /* Night courses gallery */
+  .courses-theater {
+    background: #141f36;
+    position: relative;
+    padding: clamp(3.6rem, 8vw, 6rem) 0 clamp(2.6rem, 6vw, 4.4rem);
+    overflow: hidden;
+  }
+
+  .courses-ruler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 22px;
+    border-bottom: 1px solid rgba(127, 167, 209, 0.14);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(127, 167, 209, 0.24) 0px,
+        rgba(127, 167, 209, 0.24) 1px,
+        transparent 1px,
+        transparent 24px
+      );
+    background-size: 24px 8px;
+    background-repeat: repeat-x;
+    background-position: bottom;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .courses-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2.1rem;
+  }
+
+  .courses-tagline {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.75rem;
+    scrollbar-width: none;
+  }
+
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .course-card {
+    flex: 0 0 clamp(300px, 37vw, 420px);
+    scroll-snap-align: start;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    color: var(--ink);
+  }
+
+  .course-card__canvas {
+    position: relative;
+    min-height: 264px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(241, 238, 230, 0.14);
+    background:
+      radial-gradient(85% 95% at 88% 12%, color-mix(in srgb, var(--course-accent) 38%, transparent), transparent 68%),
+      linear-gradient(155deg, #1b2a47 0%, #10182b 100%);
+    padding: 1.35rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.55s var(--ease-out), border-color 0.35s ease;
+  }
+
+  .course-card:hover .course-card__canvas {
+    transform: translateY(-4px);
+    border-color: rgba(240, 169, 140, 0.5);
+  }
+
+  .course-card__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(241, 238, 230, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(241, 238, 230, 0.045) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
+  }
+
+  .course-card__index {
+    position: relative;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: #f0a98c;
+  }
+
+  .course-card__title {
+    position: relative;
+    margin-top: 0.65rem;
+    font-family: var(--serif);
+    font-size: clamp(1.28rem, 2vw, 1.56rem);
+    font-weight: 700;
+    color: #f4f1ea;
+    line-height: 1.25;
+  }
+
+  .course-card__subtitle {
+    position: relative;
+    margin-top: 0.3rem;
+    font-family: var(--sans);
+    font-size: 0.86rem;
+    color: #b5becc;
+    line-height: 1.5;
+  }
+
+  .course-card__lessons {
+    position: relative;
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px dashed rgba(241, 238, 230, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .course-card__lessons li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    color: #dce3ef;
+  }
+
+  .course-card__lessons li span:first-child {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: #8ea4c0;
+    flex-shrink: 0;
+  }
+
+  .course-card__lessons li span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .course-card__meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    padding-inline: 0.15rem;
+  }
+
+  .carousel-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 0.8rem;
+  }
+
+  .carousel-btn {
+    width: 38px;
+    height: 38px;
+    background: rgba(241, 238, 230, 0.1);
+    border-color: rgba(241, 238, 230, 0.2);
+    color: #f1eee6;
+  }
+
   /* Workbench night band */
   .workbench-band {
     background: #141f36;
-    padding: clamp(4.2rem, 8.5vw, 6.2rem) 0 clamp(4.2rem, 8.5vw, 6.5rem);
+    padding: clamp(2.8rem, 6vw, 4.5rem) 0 clamp(4.2rem, 8.5vw, 6.5rem);
   }
 
   .workbench-head {
@@ -678,7 +938,6 @@ function formatMonthDay(date: Date): string {
     color: var(--clay-text);
   }
 
-  /* Mobile fallback: stacked flow without sticky shrinking stage */
   @media (max-width: 899px) {
     .story-stage {
       position: absolute;
