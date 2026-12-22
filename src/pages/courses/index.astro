@@ -6,7 +6,7 @@ import { SITE } from '@/data/site';
 const courses = await getAllCourses();
 const allCategories = Array.from(new Set(courses.map((c) => c.category)));
 const totalLessons = courses.reduce((sum, c) => sum + c.lessons.length, 0);
-const PREVIEW_LIMIT = 4;
+const PREVIEW_LIMIT = 3;
 ---
 
 <BaseLayout
@@ -26,7 +26,7 @@ const PREVIEW_LIMIT = 4;
       </div>
     </header>
 
-    <!-- Category filter pills matching posts page -->
+    <!-- Category filter pills -->
     <div class="filter-bar" role="group" aria-label="按方向筛选课程">
       <button type="button" class="filter-pill is-active" data-cat-filter="all">
         全部 <span>{courses.length}</span>
@@ -41,83 +41,78 @@ const PREVIEW_LIMIT = 4;
       })}
     </div>
 
-    <!-- Skeuomorphic taped ruled notebook matching posts page -->
-    <section class="notebook-board" aria-label="课程笔记本归档">
-      <div class="notebook-paper">
-        <div class="notebook-tape" aria-hidden="true"></div>
-
-        {courses.map((course, idx) => (
-          <div
-            class="nb-course-group"
+    <!-- Two-column warm-paper course cards -->
+    <section class="courses-grid" aria-label="课程列表">
+      {courses.map((course, idx) => {
+        const remaining = course.lessons.length - PREVIEW_LIMIT;
+        return (
+          <article
+            class="course-card"
             data-course-cat={course.category}
             style={`--course-accent: ${course.accent};`}
           >
-            <div class="nb-course-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</div>
+            <div class="course-card__grid" aria-hidden="true"></div>
 
-            <a href={`/courses/${course.slug}/`} class="nb-course-head">
-              <div class="nb-course-head__main">
-                <div class="nb-course-head__title-row">
-                  <span class="nb-course-dot" aria-hidden="true"></span>
-                  <h2 class="nb-course-title">{course.title}</h2>
-                </div>
-                <p class="nb-course-sub">{course.subtitle}</p>
-                <div class="nb-row__tags">
-                  <span class="nb-tag">{course.category}</span>
-                  <span class="nb-tag">{course.level}</span>
-                </div>
+            <div class="course-card__top">
+              <span class="course-card__index">
+                COURSE {String(idx + 1).padStart(2, '0')} · 共 {course.lessons.length} 讲
+              </span>
+              <div class="course-card__tags">
+                <span class="course-tag">{course.category}</span>
+                <span class="course-tag">{course.level}</span>
               </div>
-              <div class="nb-course-head__aside">
-                <span class="nb-row__date">共 {course.lessons.length} 讲</span>
-                <span class="nb-course-cta">完整大纲 →</span>
-              </div>
+            </div>
+
+            <a href={`/courses/${course.slug}/`} class="course-card__head">
+              <h2 class="course-card__title">{course.title}</h2>
+              <p class="course-card__subtitle">{course.subtitle}</p>
             </a>
 
-            <ol class="nb-list" aria-label={`${course.title}讲次目录`}>
+            <ol class="course-card__lessons" aria-label={`${course.title}讲次目录`}>
               {course.lessons.slice(0, PREVIEW_LIMIT).map((lesson, i) => (
-                <li class="nb-row-wrap">
-                  <a href={lesson.url} class="nb-row">
-                    <div class="nb-row__lesson">
-                      <span class="nb-lesson-no">{String(i + 1).padStart(2, '0')}</span>
-                      <span class="nb-row__title">{lesson.title}</span>
-                    </div>
-                    {lesson.readingTime && (
-                      <span class="nb-row__date">约 {lesson.readingTime}</span>
-                    )}
+                <li>
+                  <a href={lesson.url} class="course-lesson-row">
+                    <span class="course-lesson-no">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="course-lesson-title">{lesson.title}</span>
                   </a>
                 </li>
               ))}
             </ol>
 
-            {course.lessons.length > PREVIEW_LIMIT && (
-              <a href={`/courses/${course.slug}/`} class="nb-more-lessons">
-                还有 {course.lessons.length - PREVIEW_LIMIT} 讲，查看全部 {course.lessons.length} 讲大纲 →
+            <div class="course-card__foot">
+              <span class="course-card__more-hint">
+                {remaining > 0 ? `还有 ${remaining} 讲` : `共 ${course.lessons.length} 讲`}
+              </span>
+              <a href={`/courses/${course.slug}/`} class="course-card__cta">
+                <span>完整大纲</span>
+                <span aria-hidden="true">→</span>
               </a>
-            )}
-          </div>
-        ))}
-
-        <div class="nb-empty" data-nb-empty hidden>
-          当前方向下暂无匹配课程。
-        </div>
-      </div>
+            </div>
+          </article>
+        );
+      })}
     </section>
+
+    <div class="courses-empty" data-courses-empty hidden>
+      当前方向下暂无匹配课程。
+    </div>
   </main>
 </BaseLayout>
 
 <script>
   function initCourseFilters() {
     const buttons = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
-    const groups = document.querySelectorAll<HTMLElement>('[data-course-cat]');
-    const emptyEl = document.querySelector<HTMLElement>('[data-nb-empty]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-course-cat]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-courses-empty]');
     if (buttons.length === 0) return;
 
     const applyFilter = (cat: string) => {
       buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.catFilter === cat));
       let visibleCount = 0;
 
-      groups.forEach((group) => {
-        const show = cat === 'all' || group.dataset.courseCat === cat;
-        group.hidden = !show;
+      cards.forEach((card) => {
+        const show = cat === 'all' || card.dataset.courseCat === cat;
+        card.hidden = !show;
         if (show) visibleCount++;
       });
 
@@ -149,8 +144,7 @@ const PREVIEW_LIMIT = 4;
 <style>
   .courses-page {
     padding-top: 5.5rem;
-    padding-bottom: 2rem;
-    max-width: 920px;
+    padding-bottom: 2.5rem;
   }
 
   .page-head__meta {
@@ -180,7 +174,7 @@ const PREVIEW_LIMIT = 4;
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-bottom: 1.8rem;
+    margin-bottom: 1.9rem;
   }
 
   .filter-pill {
@@ -215,259 +209,228 @@ const PREVIEW_LIMIT = 4;
     border-color: var(--ink);
   }
 
-  /* Notebook board matching posts page */
-  .notebook-board {
-    padding: clamp(1rem, 2.6vw, 1.8rem);
-    border-radius: var(--radius-lg);
-    background: #1d2b44;
-    border: 1px solid rgba(20, 31, 54, 0.45);
-    box-shadow: 0 22px 54px rgba(15, 22, 36, 0.2);
+  /* Two-column course cards grid */
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 
-  .notebook-paper {
+  .course-card {
     position: relative;
-    background-color: #f6f2e8;
-    color: #1c1a17;
-    border-radius: 6px;
-    padding: clamp(2.1rem, 4vw, 3rem) clamp(1.2rem, 3.5vw, 2.6rem) clamp(2rem, 4vw, 3rem) clamp(3.6rem, 8vw, 6.2rem);
-    background-image: repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 43px,
-      rgba(86, 120, 158, 0.16) 44px
-    );
-    box-shadow: 0 6px 24px rgba(10, 14, 24, 0.2);
-    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule-strong);
+    background:
+      radial-gradient(
+        82% 92% at 90% 10%,
+        color-mix(in srgb, var(--course-accent, #56789e) 16%, transparent),
+        transparent 68%
+      ),
+      linear-gradient(155deg, var(--ivory) 0%, var(--paper-card) 100%);
+    padding: 1.55rem 1.65rem 1.35rem;
+    overflow: hidden;
+    box-shadow: 0 8px 26px -14px rgba(20, 20, 19, 0.12);
+    transition:
+      transform 0.35s var(--ease-out),
+      border-color 0.28s ease,
+      box-shadow 0.35s var(--ease-out);
   }
 
-  /* Red vertical margin rule */
-  .notebook-paper::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: clamp(2.85rem, 6.5vw, 4.9rem);
-    width: 1.5px;
-    background: rgba(196, 86, 70, 0.48);
+  .course-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--course-accent, #d97757) 48%, var(--rule-strong));
+    box-shadow: 0 18px 36px -18px rgba(20, 20, 19, 0.18);
   }
 
-  /* Translucent masking tape at top center */
-  .notebook-tape {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-1.5deg);
-    width: 118px;
-    height: 26px;
-    background: rgba(209, 178, 126, 0.72);
-    border: 1px solid rgba(130, 102, 58, 0.22);
-    box-shadow: 0 2px 6px rgba(20, 20, 19, 0.14);
-    border-radius: 2px;
-  }
-
-  .nb-course-group {
-    position: relative;
-    margin-bottom: 1.85rem;
-    padding-bottom: 1.15rem;
-    border-bottom: 1px dashed rgba(86, 120, 158, 0.26);
-  }
-
-  .nb-course-group:last-of-type {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .nb-course-group[hidden],
-  .nb-empty[hidden] {
+  .course-card[hidden],
+  .courses-empty[hidden] {
     display: none;
   }
 
-  .nb-course-num {
+  .course-card__grid {
     position: absolute;
-    left: calc(-1 * clamp(2.6rem, 5.8vw, 4.35rem));
-    top: 0.72rem;
-    font-family: var(--brush);
-    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
-    color: #b54236;
-    line-height: 1;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(86, 120, 158, 0.065) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(86, 120, 158, 0.065) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
   }
 
-  .nb-course-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.65rem 0.5rem 0.75rem;
-    text-decoration: none;
-    color: #1c1a17;
-    border-radius: 6px;
-    transition: background-color 0.18s ease, transform 0.2s ease;
+  @media (prefers-color-scheme: dark) {
+    .course-card__grid {
+      background-image:
+        linear-gradient(to right, rgba(237, 235, 228, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(237, 235, 228, 0.045) 1px, transparent 1px);
+    }
   }
 
-  .nb-course-head:hover {
-    background: rgba(217, 119, 87, 0.09);
-    transform: translateX(3px);
-  }
-
-  .nb-course-head__main {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-
-  .nb-course-head__title-row {
+  .course-card__top {
+    position: relative;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .course-card__index {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    color: var(--clay-text);
+  }
+
+  .course-card__tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .course-tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    line-height: 1.3;
+    color: var(--ink-soft);
+    background: var(--blueprint-soft);
+    border: 1px solid var(--rule);
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+  }
+
+  .course-card__head {
+    position: relative;
+    display: block;
+    margin-top: 0.85rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .course-card__title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.32rem, 2.1vw, 1.58rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    transition: color 0.2s ease;
+  }
+
+  .course-card__head:hover .course-card__title {
+    color: var(--clay-text);
+  }
+
+  .course-card__subtitle {
+    margin: 0.42rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .course-card__lessons {
+    position: relative;
+    list-style: none;
+    margin: 1.3rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 1px dashed var(--rule-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .course-lesson-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.3rem 0.45rem;
+    margin-inline: -0.45rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.2s ease;
+  }
+
+  .course-lesson-row:hover {
+    background: var(--clay-soft);
+    color: var(--clay-text);
+    transform: translateX(2px);
+  }
+
+  .course-lesson-no {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .course-lesson-row:hover .course-lesson-no {
+    color: var(--clay-text);
+  }
+
+  .course-lesson-title {
+    font-family: var(--sans);
+    font-size: 0.86rem;
+    line-height: 1.48;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .course-card__foot {
+    position: relative;
+    margin-top: auto;
+    padding-top: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .course-card__more-hint {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+  }
+
+  .course-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--clay-text);
+    text-decoration: none;
+    transition: gap 0.22s var(--ease-out);
+  }
+
+  .course-card__cta:hover {
     gap: 0.5rem;
   }
 
-  .nb-course-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--course-accent, #56789e);
-    flex-shrink: 0;
-  }
-
-  .nb-course-title {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 1.18rem;
-    font-weight: 700;
-    line-height: 1.38;
-    color: #1c1a17;
-  }
-
-  .nb-course-sub {
-    margin: 0;
-    font-family: var(--sans);
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: #5b574f;
-  }
-
-  .nb-course-head__aside {
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.24rem;
-    padding-top: 0.15rem;
-  }
-
-  .nb-course-cta {
-    font-family: var(--sans);
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: #a9502f;
-  }
-
-  .nb-list {
-    list-style: none;
-    margin: 0.25rem 0 0;
-    padding: 0 0 0 0.35rem;
-  }
-
-  .nb-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.62rem 0.45rem;
-    text-decoration: none;
-    color: #1c1a17;
-    border-radius: 6px;
-    transition: background-color 0.18s ease, transform 0.2s ease;
-  }
-
-  .nb-row:hover {
-    background: rgba(217, 119, 87, 0.09);
-    transform: translateX(3px);
-  }
-
-  .nb-row__lesson {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
-    min-width: 0;
-  }
-
-  .nb-lesson-no {
-    flex-shrink: 0;
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: #a9502f;
-  }
-
-  .nb-row__title {
-    font-family: var(--serif);
-    font-size: 0.98rem;
-    font-weight: 500;
-    line-height: 1.48;
-  }
-
-  .nb-row__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: 0.1rem;
-  }
-
-  .nb-tag {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    color: #566376;
-    background: rgba(86, 120, 158, 0.11);
-    padding: 0.1rem 0.45rem;
-    border-radius: 4px;
-  }
-
-  .nb-row__date {
-    flex-shrink: 0;
-    font-family: var(--mono);
-    font-size: 0.76rem;
-    color: #6b675e;
-  }
-
-  .nb-more-lessons {
-    display: inline-block;
-    margin: 0.45rem 0 0 0.8rem;
-    font-family: var(--sans);
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: #a9502f;
-    text-decoration: none;
-  }
-
-  .nb-more-lessons:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-
-  .nb-empty {
+  .courses-empty {
+    margin-top: 1rem;
     padding: 3rem 1rem;
     text-align: center;
     font-family: var(--sans);
-    color: #6b675e;
+    color: var(--ink-soft);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--rule-strong);
+    background: var(--paper-card);
   }
 
-  @media (max-width: 580px) {
-    .nb-course-head {
-      flex-direction: column;
-      gap: 0.45rem;
+  @media (max-width: 760px) {
+    .courses-grid {
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
     }
 
-    .nb-course-head__aside {
-      flex-direction: row;
-      align-items: center;
-      gap: 0.8rem;
-    }
-
-    .nb-row {
-      flex-direction: column;
-      gap: 0.2rem;
+    .course-card {
+      padding: 1.3rem 1.25rem 1.15rem;
     }
   }
 </style>
