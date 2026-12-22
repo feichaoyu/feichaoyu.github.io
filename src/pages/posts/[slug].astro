@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import CodeEnhance from '@/components/CodeEnhance.astro';
+import ImageLightbox from '@/components/ImageLightbox.astro';
+import { getCoursePostIds } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -10,9 +12,12 @@ export async function getStaticPaths() {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );
   const courses = await getCollection('courses');
+  const coursePostIds = await getCoursePostIds();
+  const standalonePosts = posts.filter((p) => !coursePostIds.has(p.id));
+  const standaloneIdxById = new Map(standalonePosts.map((p, i) => [p.id, i]));
   const postById = new Map(posts.map((p) => [p.id, p]));
 
-  return posts.map((post, idx) => {
+  return posts.map((post) => {
     const matchedCourse = courses.find((c) => c.data.lessons.includes(post.id)) || null;
     let courseContext: null | {
       courseSlug: string;
@@ -35,7 +40,7 @@ export async function getStaticPaths() {
 
       courseContext = {
         courseSlug: matchedCourse.id,
-        courseTitle: matchedCourse.data.title,
+        courseTitle: matchedCourse.data.title || matchedCourse.id,
         lessonIndex: lessonIdx + 1,
         lessonTotal: matchedCourse.data.lessons.length,
         prevLesson: prevObj ? { slug: prevObj.id, title: prevObj.data.title } : null,
@@ -43,13 +48,15 @@ export async function getStaticPaths() {
       };
     }
 
+    const sIdx = standaloneIdxById.get(post.id);
+
     return {
       params: { slug: post.id },
       props: {
         post,
         courseContext,
-        prevPost: idx < posts.length - 1 ? posts[idx + 1] : null,
-        nextPost: idx > 0 ? posts[idx - 1] : null,
+        prevPost: sIdx !== undefined && sIdx < standalonePosts.length - 1 ? standalonePosts[sIdx + 1] : null,
+        nextPost: sIdx !== undefined && sIdx > 0 ? standalonePosts[sIdx - 1] : null,
       },
     };
   });
@@ -64,7 +71,7 @@ const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMon
 <BaseLayout
   title={`${post.data.title} · ${SITE.name}`}
   description={post.data.description}
-  activeNav="posts"
+  activeNav={courseContext ? 'courses' : 'posts'}
   backHref={courseContext ? `/courses/${courseContext.courseSlug}/` : '/posts/'}
   backLabel={courseContext ? '回到课程' : '回到文章'}
   footerHref={courseContext ? `/courses/${courseContext.courseSlug}/` : '/posts/'}
@@ -174,6 +181,7 @@ const dateStr = `${post.data.pubDate.getFullYear()}年${post.data.pubDate.getMon
   </main>
 
   <CodeEnhance />
+  <ImageLightbox />
 </BaseLayout>
 
 <style>

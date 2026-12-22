@@ -1,0 +1,310 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import CodeEnhance from '@/components/CodeEnhance.astro';
+import ImageLightbox from '@/components/ImageLightbox.astro';
+import { getAllCourses, type ResolvedCourse, type ResolvedLesson } from '@/lib/courses';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const courses = await getAllCourses();
+  const paths = [];
+
+  for (const course of courses) {
+    if (course.kind !== 'folder') continue;
+    for (let i = 0; i < course.lessons.length; i++) {
+      const lesson = course.lessons[i];
+      paths.push({
+        params: { course: course.slug, lesson: lesson.slug },
+        props: {
+          course,
+          lesson,
+          lessonIndex: i + 1,
+          lessonTotal: course.lessons.length,
+          prevLesson: i > 0 ? course.lessons[i - 1] : null,
+          nextLesson: i < course.lessons.length - 1 ? course.lessons[i + 1] : null,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  course: ResolvedCourse;
+  lesson: ResolvedLesson;
+  lessonIndex: number;
+  lessonTotal: number;
+  prevLesson: ResolvedLesson | null;
+  nextLesson: ResolvedLesson | null;
+}
+
+const { course, lesson, lessonIndex, lessonTotal, prevLesson, nextLesson } = Astro.props;
+const { Content, headings } = await render(lesson.entry as CollectionEntry<'courseLessons'>);
+const tocHeadings = headings.filter((h) => h.depth >= 2);
+---
+
+<BaseLayout
+  title={`${lesson.title} · ${course.title} · ${SITE.name}`}
+  description={lesson.description || course.summary}
+  activeNav="courses"
+  backHref={`/courses/${course.slug}/`}
+  backLabel="回到课程"
+  footerHref={`/courses/${course.slug}/`}
+  footerLabel={`回到课程《${course.title}》`}
+>
+  <main class="post-page container">
+    <div class="post-layout">
+      <article class="post-article">
+        <header class="post-header">
+          <div class="post-meta">
+            <span>第 {String(lessonIndex).padStart(2, '0')} / {lessonTotal} 讲</span>
+            {lesson.readingTime && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>约 {lesson.readingTime}</span>
+              </>
+            )}
+          </div>
+          <h1 class="post-title">{lesson.title}</h1>
+
+          <div class="course-banner-bar">
+            <div class="course-banner-bar__info">
+              <span class="course-banner-bar__badge">课程合集</span>
+              <a href={`/courses/${course.slug}/`} class="course-banner-bar__title">
+                《{course.title}》
+              </a>
+              <span class="course-banner-bar__step">
+                第 {lessonIndex} / {lessonTotal} 讲
+              </span>
+            </div>
+            <a href={`/courses/${course.slug}/`} class="course-banner-bar__link">
+              课程大纲 →
+            </a>
+          </div>
+        </header>
+
+        <div class="post-toc-inline">
+          <TableOfContents headings={tocHeadings} />
+        </div>
+
+        <div class="prose prose--lesson">
+          <Content />
+        </div>
+
+        <nav class="post-pager" aria-label="课程讲次导航">
+          <div>
+            {prevLesson && (
+              <a href={prevLesson.url} class="pager-link">
+                <span class="pager-label">← 上一讲</span>
+                <span class="pager-title">{prevLesson.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="pager-right">
+            {nextLesson ? (
+              <a href={nextLesson.url} class="pager-link">
+                <span class="pager-label">下一讲 →</span>
+                <span class="pager-title">{nextLesson.title}</span>
+              </a>
+            ) : (
+              <a href={`/courses/${course.slug}/`} class="pager-link">
+                <span class="pager-label">本课程已读完</span>
+                <span class="pager-title">返回《{course.title}》 →</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      </article>
+
+      <aside class="post-toc-aside">
+        <TableOfContents headings={tocHeadings} />
+      </aside>
+    </div>
+  </main>
+
+  <CodeEnhance />
+  <ImageLightbox />
+</BaseLayout>
+
+<style>
+  .post-page {
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) 220px;
+    justify-content: center;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .post-article {
+    min-width: 0;
+  }
+
+  .post-header {
+    padding-bottom: 1.8rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.8rem;
+  }
+
+  .post-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+  }
+
+  .course-banner-bar {
+    margin-top: 1.35rem;
+    padding: 0.72rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-family: var(--sans);
+    font-size: 0.86rem;
+  }
+
+  .course-banner-bar__info {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .course-banner-bar__badge {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 5px;
+    background: var(--blueprint-soft);
+    color: var(--blueprint);
+  }
+
+  .course-banner-bar__title {
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .course-banner-bar__title:hover {
+    color: var(--clay-text);
+  }
+
+  .course-banner-bar__step {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+  }
+
+  .course-banner-bar__link {
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    color: var(--clay-text);
+    text-decoration: none;
+  }
+
+  /* Avoid duplicating the H1 when raw lesson markdown starts with `# Title` */
+  .prose--lesson :global(> h1:first-child) {
+    display: none;
+  }
+
+  .prose--lesson :global(> h1:first-child + *) {
+    margin-top: 0;
+  }
+
+  .post-toc-inline {
+    display: none;
+  }
+
+  .post-toc-aside {
+    position: sticky;
+    top: 6rem;
+    padding-top: 0.6rem;
+  }
+
+  .post-pager {
+    margin-top: 3.5rem;
+    padding-top: 1.8rem;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .pager-right {
+    text-align: right;
+  }
+
+  .pager-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: var(--ink);
+    transition: color 0.2s ease;
+  }
+
+  .pager-link:hover {
+    color: var(--clay-text);
+  }
+
+  .pager-label {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+
+  .pager-title {
+    font-family: var(--serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1080px) {
+    .post-layout {
+      grid-template-columns: minmax(0, 46rem);
+    }
+
+    .post-toc-aside {
+      display: none;
+    }
+
+    .post-toc-inline {
+      display: block;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .post-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-right {
+      text-align: left;
+    }
+  }
+</style>

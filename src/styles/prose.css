@@ -108,9 +108,18 @@
 }
 
 .prose img {
+  max-width: 100%;
+  height: auto;
   border-radius: var(--radius-md);
   border: 1px solid var(--rule);
   margin: 1.75em auto;
+  box-shadow: 0 6px 24px rgba(20, 20, 19, 0.06);
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prose img:hover {
+  box-shadow: 0 10px 30px rgba(20, 20, 19, 0.12);
 }
 
 /* Inline code */

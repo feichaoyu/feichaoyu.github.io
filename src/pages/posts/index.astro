@@ -1,11 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getStandalonePosts } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
-const posts = (await getCollection('posts')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const posts = await getStandalonePosts();
 
 const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
 
@@ -41,19 +39,21 @@ function formatMonthDay(date: Date): string {
     </header>
 
     <!-- Tag filter pills -->
-    <div class="filter-bar" role="group" aria-label="按标签筛选文章">
-      <button type="button" class="filter-pill is-active" data-tag-filter="all">
-        全部 <span>{posts.length}</span>
-      </button>
-      {allTags.map((tag) => {
-        const count = posts.filter((p) => p.data.tags.includes(tag)).length;
-        return (
-          <button type="button" class="filter-pill" data-tag-filter={tag}>
-            {tag} <span>{count}</span>
-          </button>
-        );
-      })}
-    </div>
+    {posts.length > 0 && (
+      <div class="filter-bar" role="group" aria-label="按标签筛选文章">
+        <button type="button" class="filter-pill is-active" data-tag-filter="all">
+          全部 <span>{posts.length}</span>
+        </button>
+        {allTags.map((tag) => {
+          const count = posts.filter((p) => p.data.tags.includes(tag)).length;
+          return (
+            <button type="button" class="filter-pill" data-tag-filter={tag}>
+              {tag} <span>{count}</span>
+            </button>
+          );
+        })}
+      </div>
+    )}
 
     <!-- Skeuomorphic taped ruled notebook -->
     <section class="notebook-board" aria-label="文章笔记本归档">
@@ -88,9 +88,16 @@ function formatMonthDay(date: Date): string {
           </div>
         ))}
 
-        <div class="nb-empty" data-nb-empty hidden>
-          当前标签下暂无匹配文章。
-        </div>
+        {posts.length === 0 ? (
+          <div class="nb-empty">
+            <p>当前暂无独立技术文章，体系化内容已归档在课程中。</p>
+            <a href="/courses/" class="text-link">前往课程列表</a>
+          </div>
+        ) : (
+          <div class="nb-empty" data-nb-empty hidden>
+            当前标签下暂无匹配文章。
+          </div>
+        )}
       </div>
     </section>
   </main>

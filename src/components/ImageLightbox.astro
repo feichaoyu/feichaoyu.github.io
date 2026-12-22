@@ -1,0 +1,158 @@
+<!-- Lightweight native image lightbox for .prose img -->
+<div class="img-lightbox" data-img-lightbox aria-hidden="true">
+  <button type="button" class="img-lightbox__close" data-lightbox-close aria-label="关闭大图预览">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  </button>
+  <figure class="img-lightbox__figure">
+    <img src="" alt="" data-lightbox-img />
+    <figcaption data-lightbox-caption></figcaption>
+  </figure>
+</div>
+
+<script>
+  function initImageLightbox() {
+    const box = document.querySelector<HTMLElement>('[data-img-lightbox]');
+    const imgEl = box?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const capEl = box?.querySelector<HTMLElement>('[data-lightbox-caption]');
+    if (!box || !imgEl || !capEl) return;
+
+    if (box.parentElement !== document.body) {
+      document.body.appendChild(box);
+    }
+
+    const close = () => {
+      if (!box.classList.contains('is-open')) return;
+      box.classList.remove('is-open');
+      box.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    const open = (src: string, alt: string) => {
+      imgEl.src = src;
+      imgEl.alt = alt;
+      const cleanAlt = alt && alt !== '头图' ? alt : '';
+      capEl.textContent = cleanAlt;
+      capEl.hidden = !cleanAlt;
+      box.classList.add('is-open');
+      box.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+      if (img.dataset.lightboxBound === '1') return;
+      img.dataset.lightboxBound = '1';
+      img.addEventListener('click', () => {
+        const src = img.currentSrc || img.src;
+        if (src) open(src, img.alt || '');
+      });
+    });
+
+    if (box.dataset.lightboxInit !== '1') {
+      box.dataset.lightboxInit = '1';
+      box.addEventListener('click', (ev) => {
+        if (ev.target === box || (ev.target as HTMLElement).closest('[data-lightbox-close]')) {
+          close();
+        }
+      });
+    }
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('keydown', onKeyDown);
+        document.body.style.overflow = '';
+        box.remove();
+      },
+      { once: true }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initImageLightbox);
+</script>
+
+<style>
+  .img-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    background: rgba(15, 20, 30, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    cursor: zoom-out;
+  }
+
+  .img-lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .img-lightbox__close {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(250, 249, 245, 0.16);
+    color: #faf9f5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .img-lightbox__close:hover {
+    background: rgba(250, 249, 245, 0.28);
+  }
+
+  .img-lightbox__figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 94vw;
+    max-height: 90vh;
+    cursor: default;
+  }
+
+  .img-lightbox__figure img {
+    max-width: 94vw;
+    max-height: 84vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #faf9f5;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  }
+
+  .img-lightbox__figure figcaption {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: rgba(244, 241, 234, 0.85);
+    text-align: center;
+  }
+
+  .img-lightbox__figure figcaption[hidden] {
+    display: none;
+  }
+</style>

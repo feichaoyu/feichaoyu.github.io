@@ -1,32 +1,30 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllCourses, type ResolvedCourse } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
 export async function getStaticPaths() {
-  const courses = await getCollection('courses');
-  const posts = await getCollection('posts');
-  const postById = new Map(posts.map((p) => [p.id, p]));
-
+  const courses = await getAllCourses();
   return courses.map((course) => ({
-    params: { slug: course.id },
-    props: {
-      course,
-      lessons: course.data.lessons
-        .map((slug) => postById.get(slug))
-        .filter((p): p is (typeof posts)[number] => Boolean(p)),
-    },
+    params: { slug: course.slug },
+    props: { course },
   }));
 }
 
-const { course, lessons } = Astro.props;
-const { Content } = await render(course);
+interface Props {
+  course: ResolvedCourse;
+}
+
+const { course } = Astro.props;
+const { Content } = await render(course.entry);
+const lessons = course.lessons;
 const firstLesson = lessons[0];
 ---
 
 <BaseLayout
-  title={`${course.data.title} · 课程 · ${SITE.name}`}
-  description={course.data.summary}
+  title={`${course.title} · 课程 · ${SITE.name}`}
+  description={course.summary}
   activeNav="courses"
   backHref="/courses/"
   backLabel="回到课程"
@@ -34,22 +32,22 @@ const firstLesson = lessons[0];
   footerLabel="回到全部课程"
 >
   <main class="course-detail container">
-    <header class="cd-header" style={`--accent: ${course.data.accent};`}>
+    <header class="cd-header" style={`--accent: ${course.accent};`}>
       <div class="cd-meta">
-        <a href={`/courses/?category=${encodeURIComponent(course.data.category)}`} class="tag-chip">
-          {course.data.category}
+        <a href={`/courses/?category=${encodeURIComponent(course.category)}`} class="tag-chip">
+          {course.category}
         </a>
         <span aria-hidden="true">·</span>
-        <span>{course.data.level}</span>
+        <span>{course.level}</span>
         <span aria-hidden="true">·</span>
         <span>共 {lessons.length} 讲</span>
       </div>
-      <h1 class="cd-title">{course.data.title}</h1>
-      <p class="cd-sub">{course.data.subtitle}</p>
-      <p class="cd-summary">{course.data.summary}</p>
+      <h1 class="cd-title">{course.title}</h1>
+      <p class="cd-sub">{course.subtitle}</p>
+      <p class="cd-summary">{course.summary}</p>
       {firstLesson && (
         <div class="cd-actions">
-          <a href={`/posts/${firstLesson.id}/`} class="cd-start-btn">
+          <a href={firstLesson.url} class="cd-start-btn">
             从第 01 讲开始阅读 →
           </a>
         </div>
@@ -60,7 +58,7 @@ const firstLesson = lessons[0];
       <Content />
     </article>
 
-    <section class="cd-syllabus" aria-label="课程合集目录" style={`--accent: ${course.data.accent};`}>
+    <section class="cd-syllabus" aria-label="课程合集目录" style={`--accent: ${course.accent};`}>
       <div class="cd-syllabus__head">
         <h2>课程合集目录</h2>
         <span>共 {lessons.length} 讲</span>
@@ -69,20 +67,22 @@ const firstLesson = lessons[0];
       <ol class="cd-list">
         {lessons.map((lesson, idx) => (
           <li>
-            <a href={`/posts/${lesson.id}/`} class="cd-item">
+            <a href={lesson.url} class="cd-item">
               <div class="cd-item__bar" aria-hidden="true"></div>
-              <span class="cd-item__no">0{idx + 1}</span>
+              <span class="cd-item__no">{String(idx + 1).padStart(2, '0')}</span>
               <div class="cd-item__body">
-                <h3>{lesson.data.title}</h3>
-                <p>{lesson.data.description}</p>
-                <div class="cd-item__tags">
-                  {lesson.data.tags.map((t) => (
-                    <span class="tag-chip">#{t}</span>
-                  ))}
-                  {lesson.data.readingTime && (
-                    <span class="cd-item__time">约 {lesson.data.readingTime}</span>
-                  )}
-                </div>
+                <h3>{lesson.title}</h3>
+                {lesson.description && <p>{lesson.description}</p>}
+                {(lesson.tags.length > 0 || lesson.readingTime) && (
+                  <div class="cd-item__tags">
+                    {lesson.tags.map((t) => (
+                      <span class="tag-chip">#{t}</span>
+                    ))}
+                    {lesson.readingTime && (
+                      <span class="cd-item__time">约 {lesson.readingTime}</span>
+                    )}
+                  </div>
+                )}
               </div>
               <span class="cd-item__arrow" aria-hidden="true">→</span>
             </a>
@@ -168,6 +168,14 @@ const firstLesson = lessons[0];
 
   .cd-intro {
     margin-bottom: 2.6rem;
+  }
+
+  .cd-intro :global(> h1:first-child) {
+    display: none;
+  }
+
+  .cd-intro :global(> h1:first-child + *) {
+    margin-top: 0;
   }
 
   .cd-syllabus__head {

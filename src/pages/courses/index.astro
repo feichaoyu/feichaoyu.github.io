@@ -1,22 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllCourses } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
-const allPosts = await getCollection('posts');
-const postById = new Map(allPosts.map((p) => [p.id, p]));
-
-const courses = (await getCollection('courses'))
-  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id))
-  .map((course) => ({
-    ...course,
-    resolvedLessons: course.data.lessons
-      .map((slug) => postById.get(slug))
-      .filter((p): p is (typeof allPosts)[number] => Boolean(p)),
-  }));
-
-const allCategories = Array.from(new Set(courses.map((c) => c.data.category)));
-const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 0);
+const courses = await getAllCourses();
+const allCategories = Array.from(new Set(courses.map((c) => c.category)));
+const totalLessons = courses.reduce((sum, c) => sum + c.lessons.length, 0);
+const PREVIEW_LIMIT = 4;
 ---
 
 <BaseLayout
@@ -42,7 +32,7 @@ const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 
         全部 <span>{courses.length}</span>
       </button>
       {allCategories.map((cat) => {
-        const count = courses.filter((c) => c.data.category === cat).length;
+        const count = courses.filter((c) => c.category === cat).length;
         return (
           <button type="button" class="filter-pill" data-cat-filter={cat}>
             {cat} <span>{count}</span>
@@ -59,44 +49,50 @@ const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 
         {courses.map((course, idx) => (
           <div
             class="nb-course-group"
-            data-course-cat={course.data.category}
-            style={`--course-accent: ${course.data.accent};`}
+            data-course-cat={course.category}
+            style={`--course-accent: ${course.accent};`}
           >
-            <div class="nb-course-num" aria-hidden="true">0{idx + 1}</div>
+            <div class="nb-course-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</div>
 
-            <a href={`/courses/${course.id}/`} class="nb-course-head">
+            <a href={`/courses/${course.slug}/`} class="nb-course-head">
               <div class="nb-course-head__main">
                 <div class="nb-course-head__title-row">
                   <span class="nb-course-dot" aria-hidden="true"></span>
-                  <h2 class="nb-course-title">{course.data.title}</h2>
+                  <h2 class="nb-course-title">{course.title}</h2>
                 </div>
-                <p class="nb-course-sub">{course.data.subtitle}</p>
+                <p class="nb-course-sub">{course.subtitle}</p>
                 <div class="nb-row__tags">
-                  <span class="nb-tag">{course.data.category}</span>
-                  <span class="nb-tag">{course.data.level}</span>
+                  <span class="nb-tag">{course.category}</span>
+                  <span class="nb-tag">{course.level}</span>
                 </div>
               </div>
               <div class="nb-course-head__aside">
-                <span class="nb-row__date">共 {course.resolvedLessons.length} 讲</span>
+                <span class="nb-row__date">共 {course.lessons.length} 讲</span>
                 <span class="nb-course-cta">完整大纲 →</span>
               </div>
             </a>
 
-            <ol class="nb-list" aria-label={`${course.data.title}讲次目录`}>
-              {course.resolvedLessons.map((lesson, i) => (
+            <ol class="nb-list" aria-label={`${course.title}讲次目录`}>
+              {course.lessons.slice(0, PREVIEW_LIMIT).map((lesson, i) => (
                 <li class="nb-row-wrap">
-                  <a href={`/posts/${lesson.id}/`} class="nb-row">
+                  <a href={lesson.url} class="nb-row">
                     <div class="nb-row__lesson">
-                      <span class="nb-lesson-no">0{i + 1}</span>
-                      <span class="nb-row__title">{lesson.data.title}</span>
+                      <span class="nb-lesson-no">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="nb-row__title">{lesson.title}</span>
                     </div>
-                    {lesson.data.readingTime && (
-                      <span class="nb-row__date">约 {lesson.data.readingTime}</span>
+                    {lesson.readingTime && (
+                      <span class="nb-row__date">约 {lesson.readingTime}</span>
                     )}
                   </a>
                 </li>
               ))}
             </ol>
+
+            {course.lessons.length > PREVIEW_LIMIT && (
+              <a href={`/courses/${course.slug}/`} class="nb-more-lessons">
+                还有 {course.lessons.length - PREVIEW_LIMIT} 讲，查看全部 {course.lessons.length} 讲大纲 →
+              </a>
+            )}
           </div>
         ))}
 
@@ -433,6 +429,21 @@ const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 
     font-family: var(--mono);
     font-size: 0.76rem;
     color: #6b675e;
+  }
+
+  .nb-more-lessons {
+    display: inline-block;
+    margin: 0.45rem 0 0 0.8rem;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #a9502f;
+    text-decoration: none;
+  }
+
+  .nb-more-lessons:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .nb-empty {

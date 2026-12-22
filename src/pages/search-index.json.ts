@@ -1,28 +1,36 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { getAllCourses, getStandalonePosts } from '@/lib/courses';
 
 export const GET: APIRoute = async () => {
-  const posts = (await getCollection('posts')).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-  );
-  const courses = (await getCollection('courses')).sort(
-    (a, b) => a.data.order - b.data.order
-  );
-  const books = (await getCollection('books')).sort(
-    (a, b) => a.data.order - b.data.order
-  );
+  const [standalonePosts, courses, books] = await Promise.all([
+    getStandalonePosts(),
+    getAllCourses(),
+    getCollection('books').then((list) => list.sort((a, b) => a.data.order - b.data.order)),
+  ]);
 
   const index = [
     ...courses.map((c) => ({
       type: 'course',
       typeLabel: '课程',
-      title: c.data.title,
-      subtitle: `${c.data.subtitle} · ${c.data.summary}`,
-      tags: [c.data.category, c.data.level],
-      url: `/courses/${c.id}/`,
-      date: `共 ${c.data.lessons.length} 讲`,
+      title: c.title,
+      subtitle: `${c.subtitle} · ${c.summary}`,
+      tags: [c.category, c.level],
+      url: `/courses/${c.slug}/`,
+      date: `共 ${c.lessons.length} 讲`,
     })),
-    ...posts.map((p) => ({
+    ...courses.flatMap((c) =>
+      c.lessons.map((l, idx) => ({
+        type: 'lesson',
+        typeLabel: '讲次',
+        title: l.title,
+        subtitle: `${c.title} · 第 ${String(idx + 1).padStart(2, '0')} 讲`,
+        tags: [c.category, ...l.tags],
+        url: l.url,
+        date: l.readingTime ? `约 ${l.readingTime}` : c.title,
+      }))
+    ),
+    ...standalonePosts.map((p) => ({
       type: 'post',
       typeLabel: '文章',
       title: p.data.title,

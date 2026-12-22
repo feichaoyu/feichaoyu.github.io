@@ -6,22 +6,12 @@ import NightDeskScene from '@/components/NightDeskScene.astro';
 import DuskTransition from '@/components/DuskTransition.astro';
 import WorkbenchInteractive from '@/components/WorkbenchInteractive.astro';
 import BookshelfInteractive from '@/components/BookshelfInteractive.astro';
+import { getAllCourses, getStandalonePosts } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
-const allPosts = (await getCollection('posts')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-const recentPosts = allPosts.slice(0, 4);
-const postById = new Map(allPosts.map((p) => [p.id, p]));
-
-const courses = (await getCollection('courses'))
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((course) => ({
-    ...course,
-    resolvedLessons: course.data.lessons
-      .map((slug) => postById.get(slug))
-      .filter((p): p is (typeof allPosts)[number] => Boolean(p)),
-  }));
+const standalonePosts = await getStandalonePosts();
+const recentPosts = standalonePosts.slice(0, 4);
+const courses = await getAllCourses();
 
 const books = (await getCollection('books')).sort(
   (a, b) => a.data.order - b.data.order
@@ -99,18 +89,22 @@ function formatMonthDay(date: Date): string {
             </div>
             <h2 class="story-heading">文章</h2>
             <p class="story-sub">写给未来的代码</p>
-            <ul class="recent-list">
-              {recentPosts.map((post) => (
-                <li>
-                  <a href={`/posts/${post.id}/`} class="recent-row">
-                    <span class="recent-row__title">{post.data.title}</span>
-                    <time class="recent-row__date" datetime={post.data.pubDate.toISOString()}>
-                      {formatMonthDay(post.data.pubDate)}
-                    </time>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {recentPosts.length > 0 ? (
+              <ul class="recent-list">
+                {recentPosts.map((post) => (
+                  <li>
+                    <a href={`/posts/${post.id}/`} class="recent-row">
+                      <span class="recent-row__title">{post.data.title}</span>
+                      <time class="recent-row__date" datetime={post.data.pubDate.toISOString()}>
+                        {formatMonthDay(post.data.pubDate)}
+                      </time>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="story-lead">体系化专题内容已归档在「课程」中，独立技术随笔持续更新。</p>
+            )}
             <a href="/posts/" class="text-link">全部文章</a>
           </section>
         </div>
@@ -138,30 +132,30 @@ function formatMonthDay(date: Date): string {
           <div class="carousel-track" data-carousel-track role="list" aria-label="课程合集">
             {courses.map((course, idx) => (
               <a
-                href={`/courses/${course.id}/`}
+                href={`/courses/${course.slug}/`}
                 class="course-card"
                 role="listitem"
-                style={`--course-accent: ${course.data.accent};`}
+                style={`--course-accent: ${course.accent};`}
               >
                 <div class="course-card__canvas">
                   <div class="course-card__grid" aria-hidden="true"></div>
                   <div class="course-card__index">
-                    COURSE 0{idx + 1} · 共 {course.resolvedLessons.length} 讲
+                    COURSE {String(idx + 1).padStart(2, '0')} · 共 {course.lessons.length} 讲
                   </div>
-                  <div class="course-card__title">{course.data.title}</div>
-                  <div class="course-card__subtitle">{course.data.subtitle}</div>
+                  <div class="course-card__title">{course.title}</div>
+                  <div class="course-card__subtitle">{course.subtitle}</div>
                   <ol class="course-card__lessons">
-                    {course.resolvedLessons.slice(0, 3).map((lesson, i) => (
+                    {course.lessons.slice(0, 3).map((lesson, i) => (
                       <li>
-                        <span>0{i + 1}</span>
-                        <span>{lesson.data.title}</span>
+                        <span>{String(i + 1).padStart(2, '0')}</span>
+                        <span>{lesson.title}</span>
                       </li>
                     ))}
                   </ol>
                 </div>
                 <div class="course-card__meta">
-                  <span>{course.data.category}</span>
-                  <span>{course.data.level}</span>
+                  <span>{course.category}</span>
+                  <span>{course.level}</span>
                 </div>
               </a>
             ))}
