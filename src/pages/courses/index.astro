@@ -7,19 +7,21 @@ const allPosts = await getCollection('posts');
 const postById = new Map(allPosts.map((p) => [p.id, p]));
 
 const courses = (await getCollection('courses'))
-  .sort((a, b) => a.data.order - b.data.order)
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id))
   .map((course) => ({
     ...course,
     resolvedLessons: course.data.lessons
       .map((slug) => postById.get(slug))
       .filter((p): p is (typeof allPosts)[number] => Boolean(p)),
   }));
+
+const allCategories = Array.from(new Set(courses.map((c) => c.data.category)));
+const totalLessons = courses.reduce((sum, c) => sum + c.resolvedLessons.length, 0);
 ---
 
 <BaseLayout
   title={`课程 · ${SITE.name}`}
   description="把后端与 AI 实践文章按主题编排成体系化课程合集。"
-  pageTheme="night"
   activeNav="courses"
   backHref="/"
   backLabel="回到首页"
@@ -27,248 +29,542 @@ const courses = (await getCollection('courses'))
   footerLabel="回到首页"
 >
   <main class="courses-page container">
-    <header class="courses-banner">
-      <div class="courses-banner__grid" aria-hidden="true"></div>
-      <div class="courses-banner__content">
-        <p class="courses-banner__eyebrow">STRUCTURED TRACKS · {courses.length} COURSES</p>
+    <header class="page-head">
+      <div class="course-banner-scene" aria-hidden="true">
+        <svg viewBox="0 0 1120 340" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="courseBannerBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#111b2e" />
+              <stop offset="100%" stop-color="#1c2c4a" />
+            </linearGradient>
+            <radialGradient id="courseBannerGlow" cx="50%" cy="42%" r="48%">
+              <stop offset="0%" stop-color="#7fa7d1" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#7fa7d1" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="courseBannerDots" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="0.9" fill="#9fb9d6" fill-opacity="0.2" />
+            </pattern>
+          </defs>
+
+          <rect width="1120" height="340" fill="url(#courseBannerBg)" />
+          <rect width="1120" height="340" fill="url(#courseBannerDots)" />
+          <circle cx="560" cy="170" r="340" fill="url(#courseBannerGlow)" />
+
+          <!-- Left learning path graph -->
+          <g transform="translate(88, 72)" font-family="JetBrains Mono, monospace">
+            <rect width="232" height="196" rx="10" fill="#132038" stroke="#7fa7d1" stroke-opacity="0.32" stroke-width="1.4" />
+            <text x="16" y="24" font-size="9.5" fill="#8ea4c0">LEARNING PATH</text>
+            <path d="M 42 74 L 96 74 L 136 116 L 194 116" fill="none" stroke="#7fa7d1" stroke-opacity="0.55" stroke-width="1.6" />
+            <path d="M 96 74 L 136 58 L 194 58" fill="none" stroke="#f0a98c" stroke-opacity="0.72" stroke-width="1.6" />
+            <path d="M 136 116 L 164 148 L 194 148" fill="none" stroke="#8bb59a" stroke-opacity="0.65" stroke-width="1.6" />
+            <circle cx="42" cy="74" r="9" fill="#1e3152" stroke="#9ec0e0" stroke-width="1.5" />
+            <circle cx="96" cy="74" r="10" fill="#1e3152" stroke="#f0a98c" stroke-width="1.8" />
+            <circle cx="194" cy="58" r="8" fill="#1e3152" stroke="#f0a98c" stroke-width="1.5" />
+            <circle cx="194" cy="116" r="8" fill="#1e3152" stroke="#7fa7d1" stroke-width="1.5" />
+            <circle cx="194" cy="148" r="8" fill="#1e3152" stroke="#8bb59a" stroke-width="1.5" />
+            <text x="16" y="180" font-size="8.5" fill="#6f87a6">tracks: {courses.length} · lessons: {totalLessons}</text>
+          </g>
+
+          <!-- Center syllabus terminal -->
+          <g transform="translate(362, 56)">
+            <rect width="396" height="228" rx="12" fill="#0c1424" stroke="#7fa7d1" stroke-opacity="0.52" stroke-width="1.8" />
+            <line x1="0" y1="30" x2="396" y2="30" stroke="#7fa7d1" stroke-opacity="0.22" />
+            <circle cx="18" cy="15" r="3.5" fill="#d97757" />
+            <circle cx="32" cy="15" r="3.5" fill="#c99749" />
+            <circle cx="46" cy="15" r="3.5" fill="#678772" />
+            <text x="68" y="19" font-family="JetBrains Mono, monospace" font-size="10" fill="#9eb4cf">CY@notes:~/courses</text>
+
+            <g font-family="JetBrains Mono, monospace" font-size="9.5">
+              <text x="26" y="64" fill="#f0a98c">01</text>
+              <line x1="52" y1="60" x2="262" y2="60" stroke="#9ec0e0" stroke-width="5" stroke-linecap="round" />
+              <line x1="276" y1="60" x2="344" y2="60" stroke="#8bb59a" stroke-width="5" stroke-linecap="round" />
+
+              <text x="26" y="100" fill="#f0a98c">02</text>
+              <line x1="52" y1="96" x2="218" y2="96" stroke="#d9e2ef" stroke-opacity="0.75" stroke-width="5" stroke-linecap="round" />
+              <line x1="232" y1="96" x2="318" y2="96" stroke="#f0a98c" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round" />
+
+              <text x="26" y="136" fill="#f0a98c">03</text>
+              <line x1="52" y1="132" x2="288" y2="132" stroke="#9ec0e0" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round" />
+              <line x1="302" y1="132" x2="352" y2="132" stroke="#c99749" stroke-width="5" stroke-linecap="round" />
+
+              <text x="26" y="172" fill="#f0a98c">04</text>
+              <line x1="52" y1="168" x2="244" y2="168" stroke="#8bb59a" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round" />
+              <line x1="258" y1="168" x2="328" y2="168" stroke="#d9e2ef" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <line x1="26" y1="198" x2="368" y2="198" stroke="#7fa7d1" stroke-opacity="0.2" stroke-dasharray="4 4" />
+          </g>
+
+          <!-- Right module checklist card -->
+          <g transform="translate(800, 72)" font-family="JetBrains Mono, monospace">
+            <rect width="232" height="196" rx="10" fill="#132038" stroke="#7fa7d1" stroke-opacity="0.32" stroke-width="1.4" />
+            <text x="16" y="24" font-size="9.5" fill="#8bb59a">SYLLABUS INDEX</text>
+            <g transform="translate(16, 48)">
+              <rect width="200" height="22" rx="4" fill="#1b2c4c" />
+              <rect width="6" height="22" rx="3" fill="#d97757" />
+              <text x="16" y="14" font-size="8.5" fill="#dce5f2">M01 · Agent Runtime</text>
+            </g>
+            <g transform="translate(16, 82)">
+              <rect width="200" height="22" rx="4" fill="#1b2c4c" />
+              <rect width="6" height="22" rx="3" fill="#56789e" />
+              <text x="16" y="14" font-size="8.5" fill="#dce5f2">M02 · Retrieval &amp; Eval</text>
+            </g>
+            <g transform="translate(16, 116)">
+              <rect width="200" height="22" rx="4" fill="#1b2c4c" />
+              <rect width="6" height="22" rx="3" fill="#678772" />
+              <text x="16" y="14" font-size="8.5" fill="#dce5f2">M03 · Backend Guards</text>
+            </g>
+            <text x="16" y="172" font-size="8.5" fill="#9ec0e0">mode: structured · self-paced</text>
+          </g>
+
+          <line x1="0" y1="306" x2="1120" y2="306" stroke="#7fa7d1" stroke-opacity="0.22" />
+        </svg>
+      </div>
+
+      <div class="page-head__meta">
         <h1>课程</h1>
-        <p>将散落的技术文章按逻辑顺序编排成合集，沿着一条清晰路径系统掌握核心主题。</p>
+        <p>把零散笔记串成系统化的知识路径 · 共 {courses.length} 门课程 · {totalLessons} 讲</p>
       </div>
     </header>
 
-    <div class="course-strips">
-      {courses.map((course, idx) => (
-        <section
-          class="blueprint-strip"
-          style={`--accent: ${course.data.accent};`}
-          aria-label={course.data.title}
-        >
-          <div class="strip-ruler" aria-hidden="true"></div>
-          <div class="strip-body">
-            <div class="strip-main">
-              <div class="strip-meta">
-                <span class="strip-num">COURSE 0{idx + 1}</span>
-                <span>{course.data.category} · {course.data.level}</span>
-              </div>
-              <h2>
-                <a href={`/courses/${course.id}/`}>{course.data.title}</a>
-              </h2>
-              <p class="strip-sub">{course.data.subtitle}</p>
-              <p class="strip-summary">{course.data.summary}</p>
-              <a href={`/courses/${course.id}/`} class="text-link">
-                查看完整大纲（共 {course.resolvedLessons.length} 讲）
-              </a>
-            </div>
+    <!-- Category filter pills matching posts page -->
+    <div class="filter-bar" role="group" aria-label="按方向筛选课程">
+      <button type="button" class="filter-pill is-active" data-cat-filter="all">
+        全部 <span>{courses.length}</span>
+      </button>
+      {allCategories.map((cat) => {
+        const count = courses.filter((c) => c.data.category === cat).length;
+        return (
+          <button type="button" class="filter-pill" data-cat-filter={cat}>
+            {cat} <span>{count}</span>
+          </button>
+        );
+      })}
+    </div>
 
-            <ol class="strip-lessons" aria-label={`${course.data.title}章节列表`}>
+    <!-- Skeuomorphic taped ruled notebook matching posts page -->
+    <section class="notebook-board" aria-label="课程笔记本归档">
+      <div class="notebook-paper">
+        <div class="notebook-tape" aria-hidden="true"></div>
+
+        {courses.map((course, idx) => (
+          <div
+            class="nb-course-group"
+            data-course-cat={course.data.category}
+            style={`--course-accent: ${course.data.accent};`}
+          >
+            <div class="nb-course-num" aria-hidden="true">0{idx + 1}</div>
+
+            <a href={`/courses/${course.id}/`} class="nb-course-head">
+              <div class="nb-course-head__main">
+                <div class="nb-course-head__title-row">
+                  <span class="nb-course-dot" aria-hidden="true"></span>
+                  <h2 class="nb-course-title">{course.data.title}</h2>
+                </div>
+                <p class="nb-course-sub">{course.data.subtitle}</p>
+                <div class="nb-row__tags">
+                  <span class="nb-tag">{course.data.category}</span>
+                  <span class="nb-tag">{course.data.level}</span>
+                </div>
+              </div>
+              <div class="nb-course-head__aside">
+                <span class="nb-row__date">共 {course.resolvedLessons.length} 讲</span>
+                <span class="nb-course-cta">完整大纲 →</span>
+              </div>
+            </a>
+
+            <ol class="nb-list" aria-label={`${course.data.title}讲次目录`}>
               {course.resolvedLessons.map((lesson, i) => (
-                <li>
-                  <a href={`/posts/${lesson.id}/`} class="strip-lesson-row">
-                    <span class="lesson-no">0{i + 1}</span>
-                    <span class="lesson-title">{lesson.data.title}</span>
+                <li class="nb-row-wrap">
+                  <a href={`/posts/${lesson.id}/`} class="nb-row">
+                    <div class="nb-row__lesson">
+                      <span class="nb-lesson-no">0{i + 1}</span>
+                      <span class="nb-row__title">{lesson.data.title}</span>
+                    </div>
                     {lesson.data.readingTime && (
-                      <span class="lesson-time">{lesson.data.readingTime}</span>
+                      <span class="nb-row__date">约 {lesson.data.readingTime}</span>
                     )}
                   </a>
                 </li>
               ))}
             </ol>
           </div>
-          <div class="strip-ruler" aria-hidden="true"></div>
-        </section>
-      ))}
-    </div>
+        ))}
+
+        <div class="nb-empty" data-nb-empty hidden>
+          当前方向下暂无匹配课程。
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>
+
+<script>
+  function initCourseFilters() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
+    const groups = document.querySelectorAll<HTMLElement>('[data-course-cat]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-nb-empty]');
+    if (buttons.length === 0) return;
+
+    const applyFilter = (cat: string) => {
+      buttons.forEach((b) => b.classList.toggle('is-active', b.dataset.catFilter === cat));
+      let visibleCount = 0;
+
+      groups.forEach((group) => {
+        const show = cat === 'all' || group.dataset.courseCat === cat;
+        group.hidden = !show;
+        if (show) visibleCount++;
+      });
+
+      if (emptyEl) emptyEl.hidden = visibleCount > 0;
+    };
+
+    const initialCat = new URLSearchParams(window.location.search).get('category');
+    if (initialCat && Array.from(buttons).some((b) => b.dataset.catFilter === initialCat)) {
+      applyFilter(initialCat);
+    }
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.filterInit === '1') return;
+      btn.dataset.filterInit = '1';
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.catFilter || 'all';
+        applyFilter(cat);
+        const url = new URL(window.location.href);
+        if (cat === 'all') url.searchParams.delete('category');
+        else url.searchParams.set('category', cat);
+        window.history.replaceState({}, '', url);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCourseFilters);
+</script>
 
 <style>
   .courses-page {
     padding-top: 5.5rem;
     padding-bottom: 2rem;
-    max-width: 1000px;
+    max-width: 920px;
   }
 
-  .courses-banner {
+  .course-banner-scene {
     position: relative;
-    padding: clamp(2.2rem, 5vw, 3.4rem) clamp(1.5rem, 4vw, 2.8rem);
-    border-radius: var(--radius-lg);
-    border: 1px solid rgba(241, 238, 230, 0.14);
-    background:
-      radial-gradient(60% 80% at 86% 20%, rgba(217, 119, 87, 0.22), transparent 65%),
-      linear-gradient(155deg, #1d2d4e 0%, #10192d 100%);
     overflow: hidden;
-    margin-bottom: 2.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: #111b2e;
+    width: 100%;
+    aspect-ratio: 1120 / 340;
+    min-height: 180px;
+    max-height: 280px;
+    box-shadow: 0 16px 40px rgba(15, 22, 36, 0.16);
   }
 
-  .courses-banner__grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(241, 238, 230, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(241, 238, 230, 0.05) 1px, transparent 1px);
-    background-size: 28px 28px;
-    pointer-events: none;
+  .course-banner-scene svg {
+    width: 100%;
+    height: 100%;
   }
 
-  .courses-banner__content {
-    position: relative;
-  }
-
-  .courses-banner__eyebrow {
-    margin: 0 0 0.65rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    color: var(--clay-text);
-  }
-
-  .courses-banner h1 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(2rem, 4vw, 2.8rem);
-    color: #f4f1ea;
-  }
-
-  .courses-banner p:last-child {
-    margin: 0.65rem 0 0;
-    font-family: var(--sans);
-    color: #aeb8c9;
-  }
-
-  .course-strips {
-    display: flex;
-    flex-direction: column;
-    gap: 1.85rem;
-  }
-
-  .blueprint-strip {
-    background:
-      radial-gradient(70% 90% at 92% 14%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 68%),
-      #10192b;
-    border: 1px solid rgba(241, 238, 230, 0.14);
-    border-radius: 14px;
-    padding: 0 1.25rem;
-    box-shadow: 0 18px 46px rgba(5, 9, 18, 0.36);
-  }
-
-  .strip-ruler {
-    height: 16px;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        transparent 0px,
-        transparent 12px,
-        rgba(127, 167, 209, 0.18) 12px,
-        rgba(127, 167, 209, 0.18) 14px,
-        transparent 14px,
-        transparent 34px
-      );
-    background-size: 34px 6px;
-    background-repeat: repeat-x;
-    background-position: center;
-  }
-
-  .strip-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(1.5rem, 4vw, 2.5rem);
-    padding: 1.25rem 0.4rem;
-    align-items: center;
-  }
-
-  .strip-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: #9ba8bd;
-    margin-bottom: 0.65rem;
-  }
-
-  .strip-num {
-    color: var(--clay-text);
-  }
-
-  .strip-main h2 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 1.55rem;
-    line-height: 1.3;
-  }
-
-  .strip-main h2 a {
-    text-decoration: none;
-    color: #f6f3ec;
-  }
-
-  .strip-main h2 a:hover {
-    color: var(--clay-text);
-  }
-
-  .strip-sub {
-    margin: 0.3rem 0 0;
-    font-family: var(--sans);
-    font-size: 0.92rem;
-    color: var(--clay-text);
-  }
-
-  .strip-summary {
-    margin: 0.75rem 0 1.25rem;
-    font-family: var(--sans);
-    font-size: 0.88rem;
-    line-height: 1.7;
-    color: #b5c0d1;
-  }
-
-  .strip-lessons {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid rgba(241, 238, 230, 0.12);
-  }
-
-  .strip-lesson-row {
+  .page-head__meta {
+    margin: 1.5rem 0 1.4rem;
     display: flex;
     align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.75rem;
-    padding: 0.82rem 0.4rem;
-    border-bottom: 1px solid rgba(241, 238, 230, 0.12);
-    text-decoration: none;
-    color: #e4e9f2;
-    transition: background-color 0.18s ease, transform 0.2s ease;
-    border-radius: 6px;
   }
 
-  .strip-lesson-row:hover {
-    background: rgba(241, 238, 230, 0.06);
+  .page-head__meta h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 700;
+  }
+
+  .page-head__meta p {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-pill span {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    opacity: 0.7;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+
+  .filter-pill.is-active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Notebook board matching posts page */
+  .notebook-board {
+    padding: clamp(1rem, 2.6vw, 1.8rem);
+    border-radius: var(--radius-lg);
+    background: #1d2b44;
+    border: 1px solid rgba(20, 31, 54, 0.45);
+    box-shadow: 0 22px 54px rgba(15, 22, 36, 0.2);
+  }
+
+  .notebook-paper {
+    position: relative;
+    background-color: #f6f2e8;
+    color: #1c1a17;
+    border-radius: 6px;
+    padding: clamp(2.1rem, 4vw, 3rem) clamp(1.2rem, 3.5vw, 2.6rem) clamp(2rem, 4vw, 3rem) clamp(3.6rem, 8vw, 6.2rem);
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 43px,
+      rgba(86, 120, 158, 0.16) 44px
+    );
+    box-shadow: 0 6px 24px rgba(10, 14, 24, 0.2);
+    min-height: 360px;
+  }
+
+  /* Red vertical margin rule */
+  .notebook-paper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: clamp(2.85rem, 6.5vw, 4.9rem);
+    width: 1.5px;
+    background: rgba(196, 86, 70, 0.48);
+  }
+
+  /* Translucent masking tape at top center */
+  .notebook-tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 118px;
+    height: 26px;
+    background: rgba(209, 178, 126, 0.72);
+    border: 1px solid rgba(130, 102, 58, 0.22);
+    box-shadow: 0 2px 6px rgba(20, 20, 19, 0.14);
+    border-radius: 2px;
+  }
+
+  .nb-course-group {
+    position: relative;
+    margin-bottom: 1.85rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px dashed rgba(86, 120, 158, 0.26);
+  }
+
+  .nb-course-group:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .nb-course-group[hidden],
+  .nb-empty[hidden] {
+    display: none;
+  }
+
+  .nb-course-num {
+    position: absolute;
+    left: calc(-1 * clamp(2.6rem, 5.8vw, 4.35rem));
+    top: 0.72rem;
+    font-family: var(--brush);
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    color: #b54236;
+    line-height: 1;
+  }
+
+  .nb-course-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.5rem 0.75rem;
+    text-decoration: none;
+    color: #1c1a17;
+    border-radius: 6px;
+    transition: background-color 0.18s ease, transform 0.2s ease;
+  }
+
+  .nb-course-head:hover {
+    background: rgba(217, 119, 87, 0.09);
     transform: translateX(3px);
   }
 
-  .lesson-no {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: #f0a98c;
-    flex-shrink: 0;
-  }
-
-  .lesson-title {
-    font-family: var(--serif);
-    font-size: 0.96rem;
-    flex: 1;
+  .nb-course-head__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
     min-width: 0;
   }
 
-  .lesson-time {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: #8f9eb5;
+  .nb-course-head__title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nb-course-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--course-accent, #56789e);
     flex-shrink: 0;
   }
 
-  @media (max-width: 780px) {
-    .strip-body {
-      grid-template-columns: 1fr;
+  .nb-course-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.38;
+    color: #1c1a17;
+  }
+
+  .nb-course-sub {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #5b574f;
+  }
+
+  .nb-course-head__aside {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.24rem;
+    padding-top: 0.15rem;
+  }
+
+  .nb-course-cta {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #a9502f;
+  }
+
+  .nb-list {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0 0 0 0.35rem;
+  }
+
+  .nb-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.62rem 0.45rem;
+    text-decoration: none;
+    color: #1c1a17;
+    border-radius: 6px;
+    transition: background-color 0.18s ease, transform 0.2s ease;
+  }
+
+  .nb-row:hover {
+    background: rgba(217, 119, 87, 0.09);
+    transform: translateX(3px);
+  }
+
+  .nb-row__lesson {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .nb-lesson-no {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: #a9502f;
+  }
+
+  .nb-row__title {
+    font-family: var(--serif);
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.48;
+  }
+
+  .nb-row__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+  }
+
+  .nb-tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: #566376;
+    background: rgba(86, 120, 158, 0.11);
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  .nb-row__date {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: #6b675e;
+  }
+
+  .nb-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    font-family: var(--sans);
+    color: #6b675e;
+  }
+
+  @media (max-width: 580px) {
+    .nb-course-head {
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .nb-course-head__aside {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .nb-row {
+      flex-direction: column;
+      gap: 0.2rem;
     }
   }
 </style>
