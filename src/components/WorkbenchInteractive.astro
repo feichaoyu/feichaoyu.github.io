@@ -79,18 +79,22 @@ const views = [
         <g class="wb-part wb-reels" data-part="stack">
           <rect x="218" y="34" width="244" height="58" rx="10" fill="#23314c" stroke="#7fa7d1" stroke-opacity="0.5" stroke-width="2" />
           <g transform="translate(274, 63)">
-            <circle r="20" fill="#141f36" stroke="#c7b89c" stroke-width="2" />
-            <circle r="7" fill="#d97757" />
-            <line x1="0" y1="-20" x2="0" y2="-7" stroke="#c7b89c" stroke-width="1.5" />
-            <line x1="17" y1="10" x2="6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
-            <line x1="-17" y1="10" x2="-6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
+            <g class="wb-reel-wheel">
+              <circle r="20" fill="#141f36" stroke="#c7b89c" stroke-width="2" />
+              <circle r="7" fill="#d97757" />
+              <line x1="0" y1="-20" x2="0" y2="-7" stroke="#c7b89c" stroke-width="1.5" />
+              <line x1="17" y1="10" x2="6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
+              <line x1="-17" y1="10" x2="-6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
+            </g>
           </g>
           <g transform="translate(406, 63)">
-            <circle r="20" fill="#141f36" stroke="#c7b89c" stroke-width="2" />
-            <circle r="7" fill="#7fa7d1" />
-            <line x1="0" y1="-20" x2="0" y2="-7" stroke="#c7b89c" stroke-width="1.5" />
-            <line x1="17" y1="10" x2="6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
-            <line x1="-17" y1="10" x2="-6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
+            <g class="wb-reel-wheel wb-reel-wheel--rev">
+              <circle r="20" fill="#141f36" stroke="#c7b89c" stroke-width="2" />
+              <circle r="7" fill="#7fa7d1" />
+              <line x1="0" y1="-20" x2="0" y2="-7" stroke="#c7b89c" stroke-width="1.5" />
+              <line x1="17" y1="10" x2="6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
+              <line x1="-17" y1="10" x2="-6" y2="3" stroke="#c7b89c" stroke-width="1.5" />
+            </g>
           </g>
           <line x1="294" y1="63" x2="386" y2="63" stroke="#f0a98c" stroke-opacity="0.55" stroke-dasharray="4 4" stroke-width="1.8" />
         </g>
@@ -323,6 +327,24 @@ const views = [
       });
 
       activateTab('overview');
+
+      // Entrance swivel animation when entering viewport
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                root.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.18 }
+        );
+        io.observe(root);
+      } else {
+        root.classList.add('is-in');
+      }
     });
   }
 
@@ -341,12 +363,13 @@ const views = [
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: clamp(1.2rem, 3vw, 2.2rem) clamp(0.6rem, 2vw, 1.5rem);
+    padding: clamp(1.4rem, 3.2vw, 2.4rem) clamp(0.6rem, 2vw, 1.5rem);
     border-radius: var(--radius-lg);
     border: 1px solid rgba(241, 238, 230, 0.1);
     background:
       radial-gradient(60% 55% at 50% 42%, rgba(86, 120, 158, 0.2), transparent 72%),
       linear-gradient(180deg, rgba(20, 31, 54, 0.9), rgba(14, 22, 39, 0.96));
+    perspective: 1100px;
     overflow: hidden;
   }
 
@@ -366,6 +389,62 @@ const views = [
     max-width: 680px;
     aspect-ratio: 680 / 390;
     z-index: 1;
+    transform-style: preserve-3d;
+    transform: translate3d(0, 28px, 0) scale(0.92) rotateX(-4deg) rotateY(-18deg);
+    transition: transform 1.25s cubic-bezier(0.45, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  .workbench.is-in .workbench-rig,
+  .workbench.is-in[data-wb-mode="overview"] .workbench-rig {
+    transform: translate3d(0, 0, 0) scale(1) rotateX(4deg) rotateY(-6deg);
+  }
+
+  .workbench.is-in[data-wb-mode="stack"] .workbench-rig {
+    transform: translate3d(0, 18px, 0) scale(1.08) rotateX(2deg) rotateY(5deg);
+  }
+
+  .workbench.is-in[data-wb-mode="gear"] .workbench-rig {
+    transform: translate3d(-14px, 0, 0) scale(1.06) rotateX(3deg) rotateY(-12deg);
+  }
+
+  .workbench.is-in[data-wb-mode="workflow"] .workbench-rig {
+    transform: translate3d(0, -12px, 0) scale(1.06) rotateX(8deg) rotateY(6deg);
+  }
+
+  .workbench.is-in[data-wb-mode="terminal"] .workbench-rig {
+    transform: translate3d(0, -2px, 0) scale(1.07) rotateX(0deg) rotateY(0deg);
+  }
+
+  .wb-reel-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wbSpin 3.6s linear infinite paused;
+  }
+
+  .wb-reel-wheel--rev {
+    animation-direction: reverse;
+  }
+
+  .workbench[data-wb-mode="stack"] .wb-reel-wheel,
+  .workbench[data-wb-mode="terminal"] .wb-reel-wheel {
+    animation-play-state: running;
+  }
+
+  @keyframes wbSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .workbench-rig {
+      transform: none !important;
+      transition: none;
+    }
+    .wb-reel-wheel {
+      animation: none;
+    }
   }
 
   .workbench-svg {
@@ -576,5 +655,22 @@ const views = [
     background: #f1eee6;
     color: #141f36;
     font-weight: 600;
+  }
+
+  @media (max-width: 520px) {
+    .wb-screen {
+      font-size: 0.48rem;
+      line-height: 1.4;
+      padding: 0.34rem 0.45rem;
+    }
+
+    .wb-screen__header {
+      margin-bottom: 0.28em;
+      padding-bottom: 0.22em;
+    }
+
+    .wb-screen__content {
+      gap: 0.16em;
+    }
   }
 </style>

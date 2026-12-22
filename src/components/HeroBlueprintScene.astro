@@ -177,10 +177,10 @@ const { variant = 'hero', label } = Astro.props;
     </svg>
 
     <div class="hero-overlay">
-      <p class="hero-eyebrow">BACKEND &amp; AI ENGINEERING LOG</p>
+      <p class="hero-eyebrow hero-emerge" style="--d: 0.05s;">BACKEND &amp; AI ENGINEERING LOG</p>
       <h1 class="hero-title">
-        <span>{SITE.taglineLine1}</span>
-        <span>{SITE.taglineLine2}</span>
+        <span class="hero-line hero-emerge" style="--d: 0.18s;">{SITE.taglineLine1}</span>
+        <span class="hero-line hero-emerge" style="--d: 0.52s;">{SITE.taglineLine2}</span>
       </h1>
       <a href="#about-section" class="hero-scroll-hint">
         <span>向下滚动</span>
@@ -332,6 +332,27 @@ const { variant = 'hero', label } = Astro.props;
     text-shadow: 0 2px 24px rgba(250, 249, 245, 0.75);
   }
 
+  .hero-emerge {
+    animation: heroEmerge 1.8s cubic-bezier(0.3, 0.1, 0.3, 1) var(--d, 0s) both;
+  }
+
+  @keyframes heroEmerge {
+    0% {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(10px);
+    }
+    60% {
+      opacity: 0.92;
+      filter: blur(1px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
   .hero-scroll-hint {
     position: absolute;
     bottom: clamp(1.8rem, 5vh, 3.2rem);
@@ -345,7 +366,20 @@ const { variant = 'hero', label } = Astro.props;
     color: #2f455e;
     text-decoration: none;
     pointer-events: auto;
-    animation: floatDown 2.6s ease-in-out infinite;
+    animation:
+      cueIn 1s ease 1.4s both,
+      floatDown 2.6s ease-in-out 2.4s infinite;
+  }
+
+  @keyframes cueIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @keyframes floatDown {
@@ -358,6 +392,7 @@ const { variant = 'hero', label } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .hero-emerge,
     .hero-scroll-hint {
       animation: none;
     }

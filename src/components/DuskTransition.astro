@@ -28,7 +28,7 @@ const { direction } = Astro.props;
       <path d="M 0 184 C 240 158, 420 204, 680 176 C 940 148, 1140 206, 1440 176 L 1440 240 L 0 240 Z" fill="#141f36" />
 
       <!-- Sampling nodes on primary waveform -->
-      <g>
+      <g class="sig-nodes">
         <circle cx="192" cy="96" r="3.5" fill="#d97757" />
         <circle cx="520" cy="112" r="3.5" fill="#faf9f5" />
         <circle cx="864" cy="118" r="3.5" fill="#d97757" />
@@ -82,5 +82,28 @@ const { direction } = Astro.props;
 
   .dusk-transition--to-day svg {
     height: clamp(96px, 13vw, 168px);
+  }
+
+  .sig-nodes circle {
+    animation: sigPulse 3.2s ease-in-out infinite;
+  }
+
+  .sig-nodes circle:nth-child(2n) {
+    animation-delay: 1.4s;
+  }
+
+  @keyframes sigPulse {
+    0%, 100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sig-nodes circle {
+      animation: none;
+    }
   }
 </style>

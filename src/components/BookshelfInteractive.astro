@@ -6,7 +6,21 @@ interface Props {
 }
 
 const { books } = Astro.props;
-const dialogId = `book-dialog-${Math.random().toString(36).slice(2, 8)}`;
+const readerId = `book-reader-${Math.random().toString(36).slice(2, 8)}`;
+
+// Gentle natural resting tilts matching reference shelf
+const REST_ANGLES = [-1.1, 0.25, 0.5, -0.45, 9.5];
+
+// Geek line-art SVG emblems per book slug
+const EMBLEMS: Record<string, string> = {
+  ddia: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="24" x2="60" y2="24"/><line x1="20" y1="24" x2="40" y2="56"/><line x1="60" y1="24" x2="40" y2="56"/><line x1="40" y1="56" x2="64" y2="52"/><circle cx="20" cy="24" r="7" fill="#7fa7d1"/><circle cx="60" cy="24" r="7" fill="#d97757"/><circle cx="40" cy="56" r="7.5" fill="#e6b85c"/><circle cx="64" cy="52" r="5" fill="#678772"/></svg>`,
+  'ai-engineering': `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="22" width="36" height="36" rx="6" fill="#f0d9c9"/><path d="M32 14v8M48 14v8M32 58v8M48 58v8M14 32h8M14 48h8M58 32h8M58 48h8"/><circle cx="40" cy="40" r="8" fill="#d97757"/><circle cx="40" cy="40" r="3" fill="#faf9f5"/></svg>`,
+  'philosophy-of-software-design': `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="20" width="44" height="44" rx="5" fill="#dce7e0"/><rect x="28" y="20" width="24" height="12" rx="3" fill="#4a6b5b"/><line x1="28" y1="42" x2="52" y2="42"/><line x1="28" y1="52" x2="44" y2="52"/></svg>`,
+  csapp: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="40,14 68,62 12,62" fill="#dce5ee"/><line x1="30" y1="31" x2="50" y2="31"/><line x1="22" y1="46" x2="58" y2="46"/><circle cx="40" cy="24" r="3" fill="#d97757"/></svg>`,
+  'systems-performance': `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="18" width="52" height="44" rx="6" fill="#f5ead2"/><polyline points="20,48 30,42 38,50 46,28 54,44 60,36" stroke="#b54c38" stroke-width="2.6"/></svg>`,
+};
+
+const DEFAULT_EMBLEM = `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="40" cy="40" r="22" stroke-dasharray="4 4"/><circle cx="40" cy="40" r="6" fill="#d97757"/></svg>`;
 
 const bookPayload = books.map((b) => ({
   slug: b.id,
@@ -18,65 +32,115 @@ const bookPayload = books.map((b) => ({
   quote: b.data.quote,
   spineColor: b.data.spineColor,
   spineAccent: b.data.spineAccent,
+  emblem: EMBLEMS[b.id] || DEFAULT_EMBLEM,
 }));
 ---
 
-<div class="bookshelf-wrap" data-bookshelf data-dialog-id={dialogId}>
-  <div class="shelf-stage">
+<div class="bookshelf-wrap" data-bookshelf data-reader-id={readerId}>
+  <div class="shelf-stage" data-shelf-stage>
     <div class="shelf-row" role="list" aria-label="技术书架">
-      {books.map((book) => (
-        <button
-          type="button"
-          class="book-spine"
-          data-book-slug={book.id}
-          role="listitem"
-          aria-label={`翻开《${book.data.title}》读书笔记`}
-          style={`--spine-bg: ${book.data.spineColor}; --spine-fg: ${book.data.spineAccent}; --spine-h: ${book.data.height}px; --spine-w: ${book.data.thickness}px;`}
-        >
-          <span class="book-spine__band"></span>
-          <span class="book-spine__title">{book.data.title}</span>
-          <span class="book-spine__author">{book.data.author}</span>
-        </button>
-      ))}
+      {books.map((book, idx) => {
+        const rest = REST_ANGLES[idx] ?? 0;
+        const isLean = idx === books.length - 1;
+        const emblemSvg = EMBLEMS[book.id] || DEFAULT_EMBLEM;
+        return (
+          <div
+            class:list={['book-slot', { 'is-lean': isLean }]}
+            style={`--rest: ${rest}deg; --i: ${idx};`}
+            role="listitem"
+          >
+            <button
+              type="button"
+              class="book-3d"
+              data-book-slug={book.id}
+              aria-label={`翻开《${book.data.title}》读书笔记`}
+              style={`--spine-bg: ${book.data.spineColor}; --spine-fg: ${book.data.spineAccent}; --h: ${book.data.height}px; --w: ${book.data.thickness}px; --cw: 176px;`}
+            >
+              <!-- Spine (front-facing when resting on shelf) -->
+              <span class="face spine">
+                <span class="spine-rule"></span>
+                <span class="spine-title">{book.data.title}</span>
+                <span class="spine-author">{book.data.author}</span>
+              </span>
+
+              <!-- Top paper edges -->
+              <span class="face top" aria-hidden="true"></span>
+
+              <!-- Back / inner side -->
+              <span class="face side" aria-hidden="true"></span>
+
+              <!-- Full front cover revealed on hover (rotateY -82deg) -->
+              <span class="face cover" aria-hidden="true">
+                <span class="cover-card">
+                  <span class="cover-emblem" set:html={emblemSvg} />
+                  <span class="cover-title">{book.data.title}</span>
+                  <span class="cover-author">~ {book.data.author} ~</span>
+                  <span class="cover-cat">{book.data.category}</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        );
+      })}
       <div class="bookend" aria-hidden="true"></div>
     </div>
     <div class="shelf-plank" aria-hidden="true"></div>
   </div>
 
-  <!-- Double-page open book modal dialog -->
-  <dialog id={dialogId} class="book-modal" aria-label="读书笔记">
-    <div class="book-spread">
-      <button type="button" class="book-close" data-book-close aria-label="合上这本书">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
+  <!-- Multi-stage 3D open-book reader overlay -->
+  <div
+    id={readerId}
+    class="book-reader"
+    data-state="closed"
+    aria-hidden="true"
+  >
+    <div class="reader-veil" data-reader-close></div>
 
-      <div class="book-page book-page--left">
-        <div class="book-page__category" data-modal-category></div>
-        <div class="book-page__emblem" aria-hidden="true">
-          <svg width="76" height="76" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.2">
-            <circle cx="40" cy="40" r="28" stroke-dasharray="4 5" />
-            <rect x="24" y="24" width="32" height="32" rx="4" transform="rotate(15 40 40)" />
-            <circle cx="40" cy="40" r="5" fill="currentColor" opacity="0.55" />
-          </svg>
+    <button type="button" class="reader-close" data-reader-close aria-label="合上这本书">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="reader-stage" role="dialog" aria-modal="true" aria-label="读书笔记">
+
+      <div class="tome-shell">
+        <div class="tome">
+          <!-- Right static base page -->
+          <div class="tome-right">
+            <div class="tome-ribbon" aria-hidden="true"></div>
+            <div class="tome-right__inner">
+              <span class="r-item r-tag">读书摘录</span>
+              <blockquote class="r-item r-quote" data-modal-quote></blockquote>
+              <a href="/books/" class="r-item text-link r-more" data-modal-link>
+                读完整的笔记
+              </a>
+            </div>
+          </div>
+
+          <!-- Left hinged lid: front=cover, back=left inner page -->
+          <div class="tome-lid">
+            <div class="lid-face lid-front">
+              <div class="cover-card cover-card--reader">
+                <span class="cover-emblem cover-emblem--lg" data-cover-emblem></span>
+                <span class="cover-title cover-title--lg" data-cover-title></span>
+                <span class="cover-author" data-cover-author></span>
+                <span class="cover-cat" data-cover-cat></span>
+              </div>
+            </div>
+
+            <div class="lid-face lid-back">
+              <span class="l-item l-cat" data-modal-category></span>
+              <div class="l-item l-emblem" data-modal-emblem></div>
+              <h3 class="l-item l-title" data-modal-title></h3>
+              <p class="l-item l-sub" data-modal-subtitle></p>
+              <p class="l-item l-author" data-modal-author></p>
+            </div>
+          </div>
         </div>
-        <h3 class="book-page__title" data-modal-title></h3>
-        <p class="book-page__subtitle" data-modal-subtitle></p>
-        <p class="book-page__author" data-modal-author></p>
-      </div>
-
-      <div class="book-ribbon" aria-hidden="true"></div>
-
-      <div class="book-page book-page--right">
-        <span class="book-page__note-tag">读书摘录</span>
-        <blockquote class="book-page__quote" data-modal-quote></blockquote>
-        <a href="/books/" class="text-link book-page__more" data-modal-link>
-          读完整的笔记
-        </a>
       </div>
     </div>
-  </dialog>
+  </div>
 
   <script type="application/json" data-books-json set:html={JSON.stringify(bookPayload)} />
 </div>
@@ -87,11 +151,35 @@ const bookPayload = books.map((b) => ({
       if (wrap.dataset.shelfInit === '1') return;
       wrap.dataset.shelfInit = '1';
 
+      const stage = wrap.querySelector<HTMLElement>('[data-shelf-stage]');
       const jsonEl = wrap.querySelector('script[data-books-json]');
-      const dialogId = wrap.dataset.dialogId;
-      if (!jsonEl || !dialogId) return;
-      const dialog = document.getElementById(dialogId) as HTMLDialogElement | null;
-      if (!dialog) return;
+      const readerId = wrap.dataset.readerId;
+      if (!jsonEl || !readerId) return;
+      const reader = document.getElementById(readerId) as HTMLElement | null;
+      if (!reader) return;
+
+      // Move reader overlay to body so no ancestor transform/overflow clips fixed overlay
+      if (reader.parentElement !== document.body) {
+        document.body.appendChild(reader);
+      }
+
+      // Staggered entrance animation when shelf enters viewport
+      if (stage && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                stage.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.15 }
+        );
+        io.observe(stage);
+      } else {
+        stage?.classList.add('is-in');
+      }
 
       const books: Array<{
         slug: string;
@@ -103,36 +191,89 @@ const bookPayload = books.map((b) => ({
         quote: string;
         spineColor: string;
         spineAccent: string;
+        emblem: string;
       }> = JSON.parse(jsonEl.textContent || '[]');
 
-      const titleEl = dialog.querySelector('[data-modal-title]');
-      const subEl = dialog.querySelector('[data-modal-subtitle]');
-      const authorEl = dialog.querySelector('[data-modal-author]');
-      const catEl = dialog.querySelector('[data-modal-category]');
-      const quoteEl = dialog.querySelector('[data-modal-quote]');
-      const linkEl = dialog.querySelector<HTMLAnchorElement>('[data-modal-link]');
+      const setText = (sel: string, val: string) => {
+        const el = reader.querySelector(sel);
+        if (el) el.textContent = val;
+      };
+      const setHtml = (sel: string, val: string) => {
+        const el = reader.querySelector(sel);
+        if (el) el.innerHTML = val;
+      };
+      const linkEl = reader.querySelector<HTMLAnchorElement>('[data-modal-link]');
+      let closeTimer: number | undefined;
+
+      const openReader = (slug: string) => {
+        const book = books.find((b) => b.slug === slug);
+        if (!book) return;
+        if (closeTimer) {
+          window.clearTimeout(closeTimer);
+          closeTimer = undefined;
+        }
+
+        reader.style.setProperty('--book-accent', book.spineColor);
+        setText('[data-cover-title]', book.title);
+        setText('[data-cover-author]', `~ ${book.author} ~`);
+        setText('[data-cover-cat]', book.category);
+        setHtml('[data-cover-emblem]', book.emblem);
+
+        setText('[data-modal-category]', book.category);
+        setHtml('[data-modal-emblem]', book.emblem);
+        setText('[data-modal-title]', book.title);
+        setText('[data-modal-subtitle]', book.subtitle);
+        setText('[data-modal-author]', `${book.author} · ${book.year}`);
+        setText('[data-modal-quote]', `“${book.quote}”`);
+        if (linkEl) linkEl.href = `/books/${book.slug}/`;
+
+        reader.setAttribute('aria-hidden', 'false');
+        reader.dataset.state = 'entering';
+        document.body.style.overflow = 'hidden';
+
+        // Force reflow so browser plays transition entering -> open
+        void reader.offsetWidth;
+        requestAnimationFrame(() => {
+          reader.dataset.state = 'open';
+        });
+      };
+
+      const closeReader = () => {
+        if (reader.dataset.state === 'closed' || reader.dataset.state === 'closing') return;
+        reader.dataset.state = 'closing';
+        reader.setAttribute('aria-hidden', 'true');
+        closeTimer = window.setTimeout(() => {
+          reader.dataset.state = 'closed';
+          document.body.style.overflow = '';
+        }, 720);
+      };
 
       wrap.querySelectorAll<HTMLButtonElement>('[data-book-slug]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const book = books.find((b) => b.slug === btn.dataset.bookSlug);
-          if (!book) return;
-          if (titleEl) titleEl.textContent = book.title;
-          if (subEl) subEl.textContent = book.subtitle;
-          if (authorEl) authorEl.textContent = `${book.author} · ${book.year}`;
-          if (catEl) catEl.textContent = book.category;
-          if (quoteEl) quoteEl.textContent = `“${book.quote}”`;
-          if (linkEl) linkEl.href = `/books/${book.slug}/`;
-          dialog.style.setProperty('--book-accent', book.spineColor);
-          dialog.showModal();
+          if (btn.dataset.bookSlug) openReader(btn.dataset.bookSlug);
         });
       });
 
-      dialog.querySelector('[data-book-close]')?.addEventListener('click', () => {
-        dialog.close();
+      reader.querySelectorAll('[data-reader-close]').forEach((el) => {
+        el.addEventListener('click', closeReader);
       });
-      dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) dialog.close();
-      });
+
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && reader.dataset.state === 'open') {
+          closeReader();
+        }
+      };
+      document.addEventListener('keydown', onKey);
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          document.removeEventListener('keydown', onKey);
+          document.body.style.overflow = '';
+          reader.remove();
+        },
+        { once: true }
+      );
     });
   }
 
@@ -142,40 +283,100 @@ const bookPayload = books.map((b) => ({
 <style>
   .bookshelf-wrap {
     width: 100%;
+    position: relative;
   }
 
   .shelf-stage {
     position: relative;
-    padding-top: 1.5rem;
+    padding-top: 3.4rem;
+    perspective: 1800px;
+    perspective-origin: 50% -30%;
+    overflow: visible;
   }
 
   .shelf-row {
     display: flex;
     align-items: flex-end;
-    gap: 6px;
-    padding-inline: clamp(0.6rem, 3vw, 2rem);
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: 5px;
+    padding-inline: clamp(0.6rem, 3vw, 2.2rem);
+    transform-style: preserve-3d;
+    position: relative;
+    z-index: 2;
   }
 
-  .shelf-row::-webkit-scrollbar {
-    display: none;
-  }
-
-  .book-spine {
+  /* Resting slot angle + staggered entrance animation */
+  .book-slot {
     position: relative;
     flex-shrink: 0;
-    width: var(--spine-w, 48px);
-    height: var(--spine-h, 270px);
-    border: 1px solid rgba(20, 20, 19, 0.25);
+    transform-style: preserve-3d;
+    transform-origin: 0 100%;
+    transform: rotate(var(--rest, 0deg));
+    transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 1;
+  }
+
+  .book-slot.is-lean {
+    transform-origin: 100% 100%;
+    margin-left: 10px;
+  }
+
+  .shelf-stage.is-in .book-slot {
+    animation: bookTip 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.08s + var(--i, 0) * 0.09s) both;
+  }
+
+  @keyframes bookTip {
+    0% {
+      opacity: 0;
+      transform: rotate(calc(var(--rest, 0deg) - 14deg));
+    }
+    55% {
+      opacity: 1;
+      transform: rotate(calc(var(--rest, 0deg) + 2deg));
+    }
+    82% {
+      transform: rotate(calc(var(--rest, 0deg) - 0.6deg));
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(var(--rest, 0deg));
+    }
+  }
+
+  /* Pure CSS 3D cuboid book */
+  .book-3d {
+    position: relative;
+    display: block;
+    width: var(--w, 48px);
+    height: var(--h, 270px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--cw) / -2));
+    transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .face {
+    position: absolute;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Spine face */
+  .face.spine {
+    inset: 0;
+    transform: translateZ(calc(var(--cw) / 2));
+    border-radius: 4px 4px 0 0;
+    border: 1px solid rgba(20, 20, 19, 0.28);
     border-bottom: 0;
-    border-radius: 5px 5px 0 0;
     background-color: var(--spine-bg);
     background-image:
       repeating-linear-gradient(
-        -35deg,
-        rgba(255, 255, 255, 0.05) 0px,
-        rgba(255, 255, 255, 0.05) 1px,
+        112deg,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 1px,
         transparent 1px,
         transparent 7px
       ),
@@ -184,36 +385,27 @@ const bookPayload = books.map((b) => ({
         rgba(255, 255, 255, 0.14) 0%,
         transparent 18%,
         transparent 80%,
-        rgba(0, 0, 0, 0.18) 100%
+        rgba(0, 0, 0, 0.2) 100%
       );
     color: var(--spine-fg);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.75rem 0.2rem 0.7rem;
-    cursor: pointer;
-    box-shadow: 2px -2px 10px rgba(20, 20, 19, 0.12);
-    transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+    gap: 0.45rem;
+    padding: 0.72rem 0.2rem 0.7rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 
-  .book-spine:hover,
-  .book-spine:focus-visible {
-    transform: translateY(-14px) rotate(-1.5deg);
-    box-shadow: 4px 8px 22px rgba(20, 20, 19, 0.22);
-    z-index: 3;
-  }
-
-  .book-spine__band {
-    width: 100%;
+  .spine-rule {
+    width: 72%;
     height: 2px;
     background: currentColor;
     opacity: 0.35;
     border-radius: 1px;
   }
 
-  .book-spine__title {
+  .spine-title {
     writing-mode: vertical-rl;
     text-orientation: mixed;
     font-family: var(--serif);
@@ -224,7 +416,7 @@ const bookPayload = books.map((b) => ({
     white-space: nowrap;
   }
 
-  .book-spine__author {
+  .spine-author {
     writing-mode: vertical-rl;
     font-family: var(--sans);
     font-size: 0.58rem;
@@ -235,152 +427,338 @@ const bookPayload = books.map((b) => ({
     overflow: hidden;
   }
 
+  /* Top paper edges */
+  .face.top {
+    width: var(--w);
+    height: var(--cw);
+    left: 0;
+    top: calc(var(--cw) / -2);
+    transform: rotateX(90deg);
+    background-color: #f4e8cf;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(74, 46, 31, 0.24) 0px,
+      rgba(74, 46, 31, 0.24) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    border: 1px solid rgba(40, 28, 18, 0.24);
+  }
+
+  /* Left/back side cover */
+  .face.side {
+    width: var(--cw);
+    height: var(--h);
+    top: 0;
+    left: calc((var(--w) - var(--cw)) / 2);
+    transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+    background-color: var(--spine-bg);
+    filter: brightness(0.86);
+    border: 1px solid rgba(20, 20, 19, 0.28);
+  }
+
+  /* Right/front cover revealed when pulled out & rotated */
+  .face.cover {
+    width: var(--cw);
+    height: var(--h);
+    top: 0;
+    left: calc((var(--w) - var(--cw)) / 2);
+    transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+    background-color: var(--spine-bg);
+    background-image: repeating-linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+    border: 1px solid rgba(20, 20, 19, 0.3);
+    border-radius: 0 5px 5px 0;
+    padding: 12px 12px 12px 14px;
+    display: flex;
+    box-shadow: 0 22px 46px -14px rgba(15, 20, 30, 0.42);
+  }
+
+  .cover-card {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    background: #f6f1e4;
+    border: 1px solid rgba(20, 20, 19, 0.14);
+    color: #1c1a17;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.5rem;
+    padding: 0.9rem 0.7rem;
+    opacity: 0.72;
+    transform: rotate(-0.8deg);
+    transition: opacity 0.6s ease 0.15s;
+  }
+
+  .cover-emblem {
+    width: 58px;
+    height: 58px;
+    color: #2b2722;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cover-emblem :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover-title {
+    font-family: var(--brush);
+    font-size: 1.24rem;
+    line-height: 1.22;
+    color: #1b1815;
+    letter-spacing: 0.02em;
+  }
+
+  .cover-author {
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    color: #635e54;
+  }
+
+  .cover-cat {
+    margin-top: auto;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: #8c8476;
+    text-transform: uppercase;
+  }
+
+  /* Desktop hover: pull forward, lift up, rotate 82deg to reveal full front cover */
+  @media (hover: hover) {
+    .book-slot:hover,
+    .book-slot:focus-within {
+      z-index: 20;
+    }
+
+    .book-slot.is-lean:hover,
+    .book-slot.is-lean:focus-within {
+      transform: rotate(0deg);
+    }
+
+    .book-slot:hover .book-3d,
+    .book-slot:focus-within .book-3d {
+      transform: translate3d(
+        calc(var(--cw) / 2 - var(--w) / 2),
+        -2.2rem,
+        calc(var(--cw) / 2 + 1.4rem)
+      ) rotateY(-82deg);
+    }
+
+    .book-slot:hover .cover-card,
+    .book-slot:focus-within .cover-card {
+      opacity: 1;
+    }
+  }
+
   .bookend {
     flex-shrink: 0;
     width: 16px;
     height: 82px;
-    margin-left: 4px;
+    margin-left: 8px;
     border-radius: 3px 3px 0 0;
     background: linear-gradient(90deg, #9a7454, #7c5b40);
     border: 1px solid rgba(40, 28, 18, 0.35);
     border-bottom: 0;
+    transform: translateZ(-2px);
   }
 
   .shelf-plank {
+    position: relative;
+    z-index: 1;
     height: 16px;
     border-radius: 999px;
     background: linear-gradient(180deg, #cdb79a, #a68b6b);
     border: 1px solid rgba(60, 44, 28, 0.22);
     box-shadow:
-      0 8px 20px rgba(40, 30, 18, 0.14),
-      inset 0 2px 0 rgba(255, 255, 255, 0.36);
+      0 10px 24px rgba(40, 30, 18, 0.16),
+      inset 0 2px 0 rgba(255, 255, 255, 0.38);
   }
 
-  @media (max-width: 600px) {
-    .book-spine {
-      height: calc(var(--spine-h, 270px) * 0.82);
-      width: calc(var(--spine-w, 48px) * 0.9);
+  @media (prefers-reduced-motion: reduce) {
+    .shelf-stage.is-in .book-slot {
+      animation: none;
+    }
+    .book-3d,
+    .book-slot,
+    .cover-card {
+      transition: none !important;
     }
   }
 
-  /* Open book modal dialog */
-  .book-modal {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    width: min(740px, calc(100vw - 2rem));
-    max-width: none;
-    margin: auto;
-    overflow: visible;
+  @media (max-width: 680px) {
+    .shelf-stage {
+      perspective: none;
+      overflow-x: auto;
+      padding-top: 2rem;
+    }
+    .shelf-row {
+      transform-style: flat;
+      width: max-content;
+    }
+    .book-slot.is-lean {
+      transform: rotate(0deg);
+    }
+    .book-3d {
+      height: calc(var(--h, 270px) * 0.8);
+      transform: none;
+    }
+    .face.spine {
+      transform: none;
+    }
+    .face.top,
+    .face.side,
+    .face.cover {
+      display: none;
+    }
   }
 
-  .book-modal::backdrop {
-    background: rgba(15, 20, 30, 0.56);
+  /* =========================================================
+   * Multi-stage 3D open-book reader overlay
+   * ========================================================= */
+  .book-reader {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    pointer-events: none;
+    visibility: hidden;
+    --pw: min(350px, 42vw);
+    --ph: min(440px, 72vh);
+  }
+
+  .book-reader[data-state="entering"],
+  .book-reader[data-state="open"],
+  .book-reader[data-state="closing"] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .reader-veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 20, 30, 0.62);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .book-spread {
+  .book-reader[data-state="open"] .reader-veil {
+    opacity: 1;
+  }
+
+  .book-reader[data-state="closing"] .reader-veil {
+    transition-delay: 0.28s;
+    opacity: 0;
+  }
+
+  .reader-stage {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-radius: 14px;
-    background: #f6f2e8;
-    color: #1c1a17;
-    border: 6px solid var(--book-accent, #354b6e);
-    box-shadow: 0 30px 80px rgba(10, 14, 24, 0.42);
-    overflow: hidden;
-    min-height: 390px;
+    z-index: 2;
+    perspective: 2400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .book-close {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 5;
-    width: 34px;
-    height: 34px;
+  .reader-close {
+    position: fixed;
+    top: 1.4rem;
+    right: 1.4rem;
+    z-index: 95;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 1px solid rgba(20, 20, 19, 0.16);
-    background: rgba(250, 249, 245, 0.9);
-    color: #1c1a17;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(250, 249, 245, 0.88);
+    color: #181715;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.4s ease 0.55s, transform 0.4s ease 0.55s;
   }
 
-  .book-close:hover {
-    background: #ffffff;
+  .book-reader[data-state="open"] .reader-close {
+    opacity: 1;
+    transform: scale(1);
   }
 
-  .book-ribbon {
+  .book-reader[data-state="closing"] .reader-close {
+    opacity: 0;
+    transition-delay: 0s;
+    transition-duration: 0.2s;
+  }
+
+  .book-reader[data-state="closed"] {
+    display: none;
+  }
+
+  .tome-shell {
+    transform-style: preserve-3d;
+    transform: translateY(34px) scale(0.84) rotateY(-12deg);
+    opacity: 0;
+    transition:
+      transform 0.65s cubic-bezier(0.2, 0.78, 0.2, 1),
+      opacity 0.45s ease;
+  }
+
+  .book-reader[data-state="open"] .tome-shell {
+    transform: none;
+    opacity: 1;
+  }
+
+  .book-reader[data-state="closing"] .tome-shell {
+    transform: translateY(28px) scale(0.86);
+    opacity: 0;
+    transition-delay: 0.25s;
+    transition-duration: 0.48s;
+  }
+
+  .tome {
+    position: relative;
+    width: var(--pw);
+    height: var(--ph);
+    transform-style: preserve-3d;
+    transform: translateX(0);
+    transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.22s;
+  }
+
+  .book-reader[data-state="open"] .tome {
+    transform: translateX(calc(var(--pw) / 2));
+  }
+
+  .book-reader[data-state="closing"] .tome {
+    transform: translateX(0);
+    transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1) 0.04s;
+  }
+
+  /* Right static page */
+  .tome-right {
     position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    transform: translateX(-50%);
-    background: linear-gradient(180deg, #b84b3c, #8f3529);
-    box-shadow: 0 0 10px rgba(20, 20, 19, 0.18);
-    z-index: 2;
-  }
-
-  .book-page {
-    padding: clamp(1.6rem, 3.6vw, 2.6rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .book-page--left {
-    background: linear-gradient(90deg, #f3efe4 0%, #f8f5ec 85%, #e6dfd0 100%);
-    align-items: center;
-    text-align: center;
-    border-right: 1px solid rgba(20, 20, 19, 0.08);
-  }
-
-  .book-page__category {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    color: var(--book-accent, #354b6e);
-    margin-bottom: 1.1rem;
-  }
-
-  .book-page__emblem {
-    color: var(--book-accent, #354b6e);
-    opacity: 0.45;
-    margin-bottom: 1rem;
-  }
-
-  .book-page__title {
-    margin: 0;
-    font-family: var(--brush);
-    font-weight: 400;
-    font-size: clamp(1.65rem, 3vw, 2.1rem);
-    line-height: 1.25;
-    color: #1c1a17;
-  }
-
-  .book-page__subtitle {
-    margin: 0.4rem 0 0;
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.86rem;
-    color: #6b675e;
-  }
-
-  .book-page__author {
-    margin: 1rem 0 0;
-    font-family: var(--sans);
-    font-size: 0.84rem;
-    color: #545049;
-  }
-
-  .book-page--right {
+    inset: 0;
+    border-radius: 0 10px 10px 0;
+    border: 6px solid var(--book-accent, #354b6e);
+    border-left: 0;
     background:
-      linear-gradient(90deg, #e7e0d0 0%, #faf7ef 12%, #faf7ef 100%),
+      linear-gradient(90deg, #e5decf 0%, #faf7ef 12%, #faf7ef 100%),
       repeating-linear-gradient(
         180deg,
         transparent 0px,
@@ -388,47 +766,241 @@ const bookPayload = books.map((b) => ({
         rgba(86, 120, 158, 0.14) 32px
       );
     background-blend-mode: multiply;
-    align-items: flex-start;
-    gap: 1.15rem;
+    box-shadow: 0 28px 64px rgba(8, 12, 20, 0.45);
+    overflow: hidden;
   }
 
-  .book-page__note-tag {
+  .tome-ribbon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: linear-gradient(180deg, #b84b3c, #8c3125);
+    opacity: 0;
+    transition: opacity 0.6s ease 0.72s;
+  }
+
+  .book-reader[data-state="open"] .tome-ribbon {
+    opacity: 1;
+  }
+
+  .tome-right__inner {
+    height: 100%;
+    padding: clamp(1.4rem, 3vw, 2.3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.15rem;
+    color: #1f1c18;
+  }
+
+  .r-tag {
     font-family: var(--mono);
     font-size: 0.7rem;
     letter-spacing: 0.1em;
-    padding: 0.22rem 0.55rem;
+    padding: 0.22rem 0.56rem;
     border-radius: 4px;
     background: rgba(217, 119, 87, 0.14);
     color: #a9502f;
   }
 
-  .book-page__quote {
+  .r-quote {
     margin: 0;
     font-family: var(--serif);
-    font-size: 1.08rem;
-    line-height: 1.92;
+    font-size: 1.06rem;
+    line-height: 1.9;
     color: #24211d;
   }
 
-  .book-page__more {
+  .r-more {
     margin-top: auto;
     color: #a9502f;
   }
 
-  @media (max-width: 640px) {
-    .book-spread {
-      grid-template-columns: 1fr;
-      min-height: 0;
+  /* Left hinged lid */
+  .tome-lid {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transform: rotateY(0deg);
+    transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.22s;
+    z-index: 3;
+  }
+
+  .book-reader[data-state="open"] .tome-lid {
+    transform: rotateY(-178deg);
+  }
+
+  .book-reader[data-state="closing"] .tome-lid {
+    transform: rotateY(0deg);
+    transition: transform 0.6s cubic-bezier(0.45, 0, 0.2, 1) 0.04s;
+  }
+
+  .lid-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  .lid-front {
+    border-radius: 6px 10px 10px 6px;
+    background-color: var(--book-accent, #354b6e);
+    background-image: repeating-linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+    padding: 18px 18px 18px 22px;
+    box-shadow: 0 28px 64px rgba(8, 12, 20, 0.45);
+  }
+
+  .cover-card--reader {
+    opacity: 1 !important;
+    transform: none !important;
+    padding: 1.5rem;
+  }
+
+  .cover-emblem--lg {
+    width: 82px;
+    height: 82px;
+  }
+
+  .cover-title--lg {
+    font-size: 1.8rem;
+  }
+
+  .lid-back {
+    transform: rotateY(180deg);
+    border-radius: 10px 0 0 10px;
+    border: 6px solid var(--book-accent, #354b6e);
+    border-right: 1px solid rgba(20, 20, 19, 0.12);
+    background: linear-gradient(90deg, #f3efe4 0%, #f8f5ec 84%, #e5decf 100%);
+    padding: clamp(1.4rem, 3vw, 2.3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #1c1a17;
+  }
+
+  .l-cat {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--book-accent, #354b6e);
+    margin-bottom: 1rem;
+  }
+
+  .l-emblem {
+    width: 78px;
+    height: 78px;
+    color: #2b2722;
+    margin-bottom: 0.9rem;
+  }
+
+  .l-emblem :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .l-title {
+    margin: 0;
+    font-family: var(--brush);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    line-height: 1.25;
+  }
+
+  .l-sub {
+    margin: 0.4rem 0 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.84rem;
+    color: #6b675e;
+  }
+
+  .l-author {
+    margin: 1rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.84rem;
+    color: #545049;
+  }
+
+  /* Staggered inner-page reveal */
+  .l-item,
+  .r-item {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .book-reader[data-state="open"] .l-cat    { opacity: 1; transform: none; transition-delay: 0.68s; }
+  .book-reader[data-state="open"] .l-emblem { opacity: 1; transform: none; transition-delay: 0.76s; }
+  .book-reader[data-state="open"] .l-title  { opacity: 1; transform: none; transition-delay: 0.84s; }
+  .book-reader[data-state="open"] .r-tag    { opacity: 1; transform: none; transition-delay: 0.82s; }
+  .book-reader[data-state="open"] .l-sub    { opacity: 1; transform: none; transition-delay: 0.92s; }
+  .book-reader[data-state="open"] .r-quote  { opacity: 1; transform: none; transition-delay: 0.92s; }
+  .book-reader[data-state="open"] .l-author { opacity: 1; transform: none; transition-delay: 1s; }
+  .book-reader[data-state="open"] .r-more   { opacity: 1; transform: none; transition-delay: 1.05s; }
+
+  .book-reader[data-state="closing"] .l-item,
+  .book-reader[data-state="closing"] .r-item {
+    opacity: 0;
+    transform: translateY(6px);
+    transition-delay: 0s;
+    transition-duration: 0.2s;
+  }
+
+  /* Mobile fallback: clean stacked spread without horizontal flip overflow */
+  @media (max-width: 680px) {
+    .book-reader {
+      --pw: min(360px, 92vw);
+      --ph: auto;
     }
 
-    .book-ribbon {
+    .tome {
+      width: var(--pw);
+      height: auto;
+      transform: none !important;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 5px solid var(--book-accent, #354b6e);
+      background: #faf7ef;
+      box-shadow: 0 28px 64px rgba(8, 12, 20, 0.45);
+    }
+
+    .tome-right,
+    .tome-lid,
+    .lid-face {
+      position: relative;
+      transform: none !important;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .lid-front,
+    .tome-ribbon {
       display: none;
     }
 
-    .book-page--left {
-      border-right: 0;
+    .lid-back {
       border-bottom: 1px solid rgba(20, 20, 19, 0.1);
-      padding-block: 1.8rem 1.4rem;
+      padding: 1.5rem;
+    }
+
+    .book-reader[data-state="open"] .l-item,
+    .book-reader[data-state="open"] .r-item {
+      transition-delay: 0.12s;
     }
   }
 </style>

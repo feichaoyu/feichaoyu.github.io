@@ -24,58 +24,90 @@ function formatMonthDay(date: Date): string {
 
 <BaseLayout title={SITE.title} description={SITE.description} pageTheme="light" showFooter={false}>
   <main>
-    <!-- Band 1: Geek Blueprint Hero -->
-    <section class="day-band" data-nav-zone="day">
-      <HeroBlueprintScene variant="hero" />
-    </section>
-
-    <!-- Band 2: About -->
-    <section id="about-section" class="day-band story-band" data-nav-zone="day">
-      <div class="container story-grid reveal">
-        <div class="story-media">
-          <HeroBlueprintScene variant="card" label="关于" />
-        </div>
-        <div class="story-copy">
-          <h2 class="story-heading">关于</h2>
-          <p class="story-lead">
-            你好，我是 <strong>{SITE.name}</strong>，一名长期关注<strong>后端系统</strong>与 <strong>AI 工程</strong>的开发者。
-            这里记录我写给未来的技术笔记、系统拆解与真正改变思考方式的书。
-          </p>
-          <ul class="focus-list">
-            {SITE.focusAreas.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-          <a href="/about/" class="text-link">更多关于我</a>
+    <!-- Scroll-driven story shell: Hero -> About -> Posts -->
+    <div id="story" class="day-band story-shell" data-active="about" data-nav-zone="day">
+      <!-- Desktop sticky shrinking/crossfading visual stage -->
+      <div class="story-stage" aria-hidden="true">
+        <div class="story-art" data-story-art>
+          <div class="story-layer story-layer--hero">
+            <HeroBlueprintScene variant="hero" />
+          </div>
+          <div class="story-layer story-layer--about">
+            <HeroBlueprintScene variant="card" />
+          </div>
+          <div class="story-layer story-layer--posts">
+            <NightDeskScene variant="card" />
+          </div>
+          <span class="story-cap" data-story-cap>关于</span>
         </div>
       </div>
-    </section>
 
-    <!-- Band 3: Posts -->
-    <section id="posts-section" class="day-band story-band story-band--tight-top" data-nav-zone="day">
-      <div class="container story-grid reveal">
-        <div class="story-media">
-          <NightDeskScene variant="card" label="文章" />
+      <!-- Hero typography overlaid on fullscreen blueprint -->
+      <section class="hero-copy-layer">
+        <div class="hero-copy-inner">
+          <p class="hero-eyebrow hero-emerge" style="--d: 0.05s;">BACKEND &amp; AI ENGINEERING LOG</p>
+          <h1 class="hero-title">
+            <span class="hero-emerge" style="--d: 0.18s;">{SITE.taglineLine1}</span>
+            <span class="hero-emerge" style="--d: 0.52s;">{SITE.taglineLine2}</span>
+          </h1>
+          <a href="#about-section" class="hero-scroll-hint">
+            <span>向下滚动</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </a>
         </div>
-        <div class="story-copy">
-          <h2 class="story-heading">文章</h2>
-          <p class="story-sub">写给未来的代码</p>
-          <ul class="recent-list">
-            {recentPosts.map((post) => (
-              <li>
-                <a href={`/posts/${post.id}/`} class="recent-row">
-                  <span class="recent-row__title">{post.data.title}</span>
-                  <time class="recent-row__date" datetime={post.data.pubDate.toISOString()}>
-                    {formatMonthDay(post.data.pubDate)}
-                  </time>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a href="/posts/" class="text-link">全部文章</a>
+      </section>
+
+      <!-- Dual-column story sections (left holds measurement target on desktop) -->
+      <div class="container story-cols">
+        <div class="story-target-col" aria-hidden="true">
+          <div class="story-target" data-story-target></div>
+        </div>
+
+        <div class="story-text-col">
+          <!-- About section -->
+          <section id="about-section" class="story-sec reveal" data-story-sec="about" data-story-label="关于">
+            <div class="mobile-sec-art">
+              <HeroBlueprintScene variant="card" label="关于" />
+            </div>
+            <h2 class="story-heading">关于</h2>
+            <p class="story-lead">
+              你好，我是 <strong>{SITE.name}</strong>，一名长期关注<strong>后端系统</strong>与 <strong>AI 工程</strong>的开发者。
+              这里记录我写给未来的技术笔记、系统拆解与真正改变思考方式的书。
+            </p>
+            <ul class="focus-list">
+              {SITE.focusAreas.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <a href="/about/" class="text-link">更多关于我</a>
+          </section>
+
+          <!-- Posts section -->
+          <section id="posts-section" class="story-sec reveal" data-story-sec="posts" data-story-label="文章">
+            <div class="mobile-sec-art">
+              <NightDeskScene variant="card" label="文章" />
+            </div>
+            <h2 class="story-heading">文章</h2>
+            <p class="story-sub">写给未来的代码</p>
+            <ul class="recent-list">
+              {recentPosts.map((post) => (
+                <li>
+                  <a href={`/posts/${post.id}/`} class="recent-row">
+                    <span class="recent-row__title">{post.data.title}</span>
+                    <time class="recent-row__date" datetime={post.data.pubDate.toISOString()}>
+                      {formatMonthDay(post.data.pubDate)}
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href="/posts/" class="text-link">全部文章</a>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
 
     <!-- Signal Transition: Daylight -> Deep-Sea Night -->
     <DuskTransition direction="to-night" />
@@ -136,7 +168,7 @@ function formatMonthDay(date: Date): string {
         </div>
 
         <BookshelfInteractive books={books} />
-        <p class="books-hint">点击任意书脊，抽出一本翻看读书摘录。</p>
+        <p class="books-hint">悬停书脊展开封面，点击抽出一本翻看读书摘录。</p>
       </div>
 
       <footer class="home-footer">
@@ -156,21 +188,329 @@ function formatMonthDay(date: Date): string {
   </main>
 </BaseLayout>
 
+<script>
+  function initStoryStage() {
+    if ((window as any).__storyCleanup) {
+      (window as any).__storyCleanup();
+      (window as any).__storyCleanup = null;
+    }
+
+    const story = document.getElementById('story');
+    const art = story?.querySelector<HTMLElement>('[data-story-art]');
+    const target = story?.querySelector<HTMLElement>('[data-story-target]');
+    const cap = story?.querySelector<HTMLElement>('[data-story-cap]');
+    const sections = Array.from(story?.querySelectorAll<HTMLElement>('[data-story-sec]') || []);
+    if (!story || !art || !target || sections.length === 0) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+
+    const measure = () => {
+      if (window.innerWidth < 900) {
+        art.style.removeProperty('--tx');
+        art.style.removeProperty('--ty');
+        art.style.removeProperty('--tw');
+        art.style.removeProperty('--th');
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      const ty = Math.max(88, (window.innerHeight - rect.height) / 2);
+      art.style.setProperty('--tx', `${rect.left}px`);
+      art.style.setProperty('--ty', `${ty}px`);
+      art.style.setProperty('--tw', `${rect.width}px`);
+      art.style.setProperty('--th', `${rect.height}px`);
+    };
+
+    const update = () => {
+      rafId = 0;
+      if (window.innerWidth < 900) {
+        story.style.setProperty('--p', '0');
+        story.style.setProperty('--f', '0');
+        return;
+      }
+      const vh = window.innerHeight;
+      const y = window.scrollY;
+      const t = Math.min(1, Math.max(0, y / (vh * 0.56)));
+      const p = reduceMotion ? (t > 0.2 ? 1 : 0) : t * t * (3 - 2 * t);
+      const f = Math.min(1, Math.max(0, y / (vh * 0.24)));
+
+      story.style.setProperty('--p', p.toFixed(4));
+      story.style.setProperty('--f', f.toFixed(4));
+
+      // Switch active card based on viewport midline
+      const mid = y + vh * 0.52;
+      let activeKey = sections[0].dataset.storySec || 'about';
+      let activeLabel = sections[0].dataset.storyLabel || '关于';
+      for (const sec of sections) {
+        const top = sec.getBoundingClientRect().top + y;
+        if (top <= mid) {
+          activeKey = sec.dataset.storySec || activeKey;
+          activeLabel = sec.dataset.storyLabel || activeLabel;
+        }
+      }
+      if (story.dataset.active !== activeKey) {
+        story.dataset.active = activeKey;
+        if (cap) cap.textContent = activeLabel;
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      measure();
+      schedule();
+    };
+
+    measure();
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    (window as any).__storyCleanup = () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', onResize);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initStoryStage);
+  document.addEventListener('astro:before-swap', () => {
+    if ((window as any).__storyCleanup) {
+      (window as any).__storyCleanup();
+      (window as any).__storyCleanup = null;
+    }
+  });
+</script>
+
 <style>
-  .story-band {
+  .story-shell {
+    position: relative;
     background: var(--paper);
-    padding: clamp(5rem, 11vw, 8.5rem) 0;
+    --p: 0;
+    --f: 0;
   }
 
-  .story-band--tight-top {
-    padding-top: clamp(2rem, 5vw, 4rem);
+  /* Desktop sticky shrinking frame */
+  .story-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
   }
 
-  .story-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
-    gap: clamp(2.2rem, 6vw, 5.2rem);
+  .story-art {
+    position: absolute;
+    left: calc(var(--p, 0) * var(--tx, 0px));
+    top: calc(var(--p, 0) * var(--ty, 0px));
+    width: calc(100% + var(--p, 0) * (var(--tw, 100%) - 100%));
+    height: calc(100% + var(--p, 0) * (var(--th, 100%) - 100%));
+    border-radius: calc(var(--p, 0) * 26px);
+    overflow: hidden;
+    box-shadow: 0 36px 72px -34px rgba(15, 22, 36, calc(var(--p, 0) * 0.42));
+    border: 1px solid rgba(60, 88, 118, calc(var(--p, 0) * 0.22));
+    background: #e6ebf0;
+  }
+
+  .story-layer {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.85s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  /* Hide duplicate inner hero overlay since real copy sits in .hero-copy-layer */
+  .story-layer--hero :global(.hero-overlay) {
+    display: none;
+  }
+
+  .story-layer--hero :global(.hero-scene) {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .story-layer--hero {
+    opacity: calc(1 - clamp(0, (var(--p, 0) - 0.5) * 2.4, 1));
+    z-index: 3;
+    transition: none;
+  }
+
+  .story-layer--about,
+  .story-layer--posts {
+    opacity: 0;
+    z-index: 1;
+  }
+
+  .story-layer--about :global(.scene-card),
+  .story-layer--posts :global(.night-scene--card) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .story-shell[data-active="about"] .story-layer--about {
+    opacity: 1;
+    z-index: 2;
+  }
+
+  .story-shell[data-active="posts"] .story-layer--posts {
+    opacity: 1;
+    z-index: 2;
+  }
+
+  .story-cap {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 5;
+    padding: 0.28rem 0.88rem;
+    border-radius: 999px;
+    background: rgba(20, 31, 54, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f4f1ea;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transform: translateY(calc((1 - clamp(0, (var(--p, 0) - 0.68) * 3.125, 1)) * 220%));
+    opacity: clamp(0, (var(--p, 0) - 0.68) * 3.125, 1);
+  }
+
+  /* Hero copy layer floating over fullscreen canvas */
+  .hero-copy-layer {
+    position: relative;
+    height: 100svh;
+    margin-top: -100svh;
+    z-index: 2;
+    pointer-events: none;
+    transform: translateY(calc(var(--p, 0) * -42svh));
+    opacity: calc(1 - var(--f, 0));
+  }
+
+  .hero-copy-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5.5rem 1.5rem 3.5rem;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+    color: #2f455e;
+    margin: 0 0 1.25rem;
+  }
+
+  .hero-title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22em;
+    font-family: var(--brush);
+    font-weight: 400;
+    font-size: clamp(2.65rem, 6.4vw, 4.9rem);
+    line-height: 1.24;
+    letter-spacing: 0.06em;
+    color: #161b22;
+    text-shadow: 0 2px 24px rgba(250, 249, 245, 0.78);
+  }
+
+  .hero-emerge {
+    animation: heroEmerge 1.8s cubic-bezier(0.3, 0.1, 0.3, 1) var(--d, 0s) both;
+  }
+
+  @keyframes heroEmerge {
+    0% {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(10px);
+    }
+    60% {
+      opacity: 0.92;
+      filter: blur(1px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: clamp(1.8rem, 5vh, 3.2rem);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.32rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: #2f455e;
+    text-decoration: none;
+    pointer-events: auto;
+    opacity: clamp(0, 1 - var(--f, 0) * 3.5, 1);
+    animation:
+      cueIn 1s ease 1.4s both,
+      floatDown 2.6s ease-in-out 2.4s infinite;
+  }
+
+  @keyframes cueIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatDown {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* Dual column story area */
+  .story-cols {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2.2rem, 6vw, 5rem);
+    padding-bottom: clamp(4rem, 9vw, 6.5rem);
+  }
+
+  .story-target-col {
+    padding-top: 6rem;
+  }
+
+  .story-target {
+    width: min(100%, 460px);
+    aspect-ratio: 5 / 4;
+    position: sticky;
+    top: 22vh;
+  }
+
+  .story-text-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story-sec {
+    min-height: 70svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(3rem, 7vw, 5.5rem) 0;
+  }
+
+  .mobile-sec-art {
+    display: none;
+    margin-bottom: 1.6rem;
   }
 
   .story-heading {
@@ -273,6 +613,7 @@ function formatMonthDay(date: Date): string {
   .books-band {
     background: var(--paper);
     padding: clamp(4.2rem, 9vw, 6.5rem) 0 0;
+    overflow: visible;
   }
 
   .books-layout {
@@ -280,7 +621,7 @@ function formatMonthDay(date: Date): string {
     align-items: flex-end;
     justify-content: space-between;
     gap: 2rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
   }
 
   .books-graph {
@@ -289,7 +630,7 @@ function formatMonthDay(date: Date): string {
   }
 
   .books-hint {
-    margin: 1rem 0 0;
+    margin: 1.15rem 0 0;
     font-family: var(--mono);
     font-size: 0.76rem;
     color: var(--ink-faint);
@@ -337,13 +678,70 @@ function formatMonthDay(date: Date): string {
     color: var(--clay-text);
   }
 
-  @media (max-width: 820px) {
-    .story-grid {
+  /* Mobile fallback: stacked flow without sticky shrinking stage */
+  @media (max-width: 899px) {
+    .story-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: min(100svh, 760px);
+    }
+
+    .story-art {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      box-shadow: none;
+      border: 0;
+    }
+
+    .story-layer--hero {
+      opacity: 1;
+    }
+
+    .story-layer--about,
+    .story-layer--posts,
+    .story-cap,
+    .story-target-col {
+      display: none;
+    }
+
+    .hero-copy-layer {
+      height: min(100svh, 760px);
+      margin-top: 0;
+      transform: none;
+      opacity: 1;
+    }
+
+    .story-cols {
       grid-template-columns: 1fr;
+      padding-top: 3rem;
+    }
+
+    .story-sec {
+      min-height: 0;
+      padding: 2.5rem 0;
+    }
+
+    .mobile-sec-art {
+      display: block;
     }
 
     .books-graph {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-emerge,
+    .hero-scroll-hint {
+      animation: none;
+    }
+    .story-layer {
+      transition: none;
     }
   }
 </style>
