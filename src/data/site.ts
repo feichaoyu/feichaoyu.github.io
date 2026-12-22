@@ -1,10 +1,10 @@
 export const SITE = {
-  name: 'feichaoyu',
-  displayName: 'Selah White (feichaoyu)',
+  name: 'CY',
+  displayName: 'CY',
   domain: 'feichaoyu.github.io',
   siteUrl: 'https://feichaoyu.github.io',
   githubUrl: 'https://github.com/feichaoyu',
-  title: 'feichaoyu · 写给未来的代码，读给世界的系统',
+  title: 'CY · 写给未来的代码，读给世界的系统',
   taglineLine1: '写给未来的代码',
   taglineLine2: '读给世界的系统',
   description: '后端与 AI 工程实践笔记、工作台与技术书单。',
