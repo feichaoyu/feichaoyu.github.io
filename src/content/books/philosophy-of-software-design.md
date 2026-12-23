@@ -9,7 +9,6 @@ spineAccent: "#f4f1ea"
 height: 262
 thickness: 42
 quote: "好的模块应该是深邃的：拥有极简清晰的接口，却在内部优雅地隐藏了大量复杂性。"
-relatedPostSlug: "2026-09-write-for-future-systems"
 order: 3
 ---
 

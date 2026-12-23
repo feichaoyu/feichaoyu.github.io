@@ -9,7 +9,6 @@ spineAccent: "#faf3ea"
 height: 278
 thickness: 48
 quote: "模型能力决定了应用的上限，而评估体系、上下文工程与系统护栏决定了它在生产环境里的下限。"
-relatedPostSlug: "2026-12-agent-tool-loop"
 order: 2
 ---
 

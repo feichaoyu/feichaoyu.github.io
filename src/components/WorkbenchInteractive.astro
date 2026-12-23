@@ -1,4 +1,26 @@
 ---
+import { getAllCourses, getStandalonePosts } from '@/lib/courses';
+
+const [courses, standalonePosts] = await Promise.all([
+  getAllCourses(),
+  getStandalonePosts(),
+]);
+
+const courseLines =
+  courses.length > 0
+    ? courses.map(
+        (c, i) => `${String(i + 1).padStart(2, '0')}. ${c.title} (${c.lessons.length} 讲)`
+      )
+    : ['(暂无课程)'];
+
+const postLines =
+  standalonePosts.length > 0
+    ? standalonePosts.slice(0, 8).map((p) => {
+        const ym = `${p.data.pubDate.getFullYear()}-${String(p.data.pubDate.getMonth() + 1).padStart(2, '0')}`;
+        return `${ym}  ${p.data.title}`;
+      })
+    : ['(暂无独立文章，输入 ls courses 查看体系化课程)'];
+
 const views = [
   {
     id: 'overview',
@@ -195,11 +217,15 @@ const views = [
     </div>
   </div>
 
-  <script type="application/json" data-wb-data set:html={JSON.stringify(views)} />
+  <script
+    type="application/json"
+    data-wb-data
+    set:html={JSON.stringify({ views, dynamicCommands: { 'ls courses': courseLines, 'ls posts': postLines } }).replace(/</g, '\\u003c')}
+  />
 </div>
 
 <script>
-  const TERMINAL_RESPONSES: Record<string, string[]> = {
+  const STATIC_TERMINAL_RESPONSES: Record<string, string[]> = {
     help: [
       '可用命令：',
       '  whoami       - 查看站主简介',
@@ -208,11 +234,6 @@ const views = [
       '  ls posts     - 列出近期技术文章',
       '  ping future  - 发送一条信号给未来',
       '  clear        - 清空屏幕输出',
-    ],
-    'ls courses': [
-      '01. AI Agent 工程实战            (2 讲)',
-      '02. 生产级 RAG 检索与评测指南     (2 讲)',
-      '03. 高并发分布式后端核心防线      (2 讲)',
     ],
     whoami: [
       'CY',
@@ -223,14 +244,6 @@ const views = [
       'backend : Java · Spring Boot · Redis · MySQL',
       'ai/llm  : Python · FastAPI · Tool Loop · Checkpointer',
       'search  : BM25 + Dense Vector + RRF + Rerank',
-    ],
-    'ls posts': [
-      '2026-12  Agent 上下文与记忆分层',
-      '2026-12  Agent 运行时设计：从 Tool Loop 到状态隔离',
-      '2026-11  高并发交易链路中的幂等性防线',
-      '2026-10  面向生产环境的 RAG 检索评估',
-      '2026-10  RAG 文档切片与索引流水线',
-      '2026-09  写给未来的代码：系统复杂度的克制与边界',
     ],
     'ping future': [
       'PING future.system (127.0.0.1): 56 data bytes',
@@ -246,13 +259,21 @@ const views = [
 
       const dataEl = root.querySelector('script[data-wb-data]');
       if (!dataEl) return;
-      const views: Array<{
-        id: string;
-        label: string;
-        caption: string;
-        screenTitle: string;
-        screenLines: string[];
-      }> = JSON.parse(dataEl.textContent || '[]');
+      const payload: {
+        views: Array<{
+          id: string;
+          label: string;
+          caption: string;
+          screenTitle: string;
+          screenLines: string[];
+        }>;
+        dynamicCommands?: Record<string, string[]>;
+      } = JSON.parse(dataEl.textContent || '{}');
+      const views = payload.views || [];
+      const terminalResponses: Record<string, string[]> = {
+        ...STATIC_TERMINAL_RESPONSES,
+        ...(payload.dynamicCommands || {}),
+      };
 
       const titleEl = root.querySelector<HTMLElement>('[data-wb-screen-title]');
       const staticEl = root.querySelector<HTMLElement>('[data-wb-static-view]');
@@ -277,7 +298,7 @@ const views = [
         cmdLine.textContent = `$ ${cmd}`;
         logEl.appendChild(cmdLine);
 
-        const out = TERMINAL_RESPONSES[cmd.toLowerCase()] || [
+        const out = terminalResponses[cmd.toLowerCase()] || [
           `zsh: command not found: ${cmd} (试试 help)`,
         ];
         out.forEach((line) => {

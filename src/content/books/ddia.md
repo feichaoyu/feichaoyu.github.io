@@ -9,7 +9,6 @@ spineAccent: "#f0eee6"
 height: 292
 thickness: 52
 quote: "在探讨分布式系统之前，我们必须先承认一个事实：局部故障、网络延迟和时钟漂移都不是异常，而是系统日常运行的一部分。"
-relatedPostSlug: "2026-11-distributed-idempotency"
 order: 1
 ---
 
