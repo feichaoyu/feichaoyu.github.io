@@ -19,10 +19,12 @@ export async function getStaticPaths() {
 
 const { book, relatedPost } = Astro.props;
 const { Content } = await render(book);
+const hasPdf = Boolean(book.data.pdfUrl);
+const readHref = hasPdf ? `/books/${book.id}/read/` : null;
 ---
 
 <BaseLayout
-  title={`《${book.data.title}》 · 读书笔记 · ${SITE.name}`}
+  title={`《${book.data.title}》 · ${hasPdf ? '在线阅读' : '读书笔记'} · ${SITE.name}`}
   description={book.data.quote}
   activeNav="books"
   backHref="/books/"
@@ -37,12 +39,71 @@ const { Content } = await render(book);
         <span>{book.data.category}</span>
         <span aria-hidden="true">·</span>
         <span>{book.data.year}</span>
+        {book.data.version && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{book.data.version}</span>
+          </>
+        )}
+        {book.data.totalPages && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{book.data.totalPages} 页</span>
+          </>
+        )}
       </div>
       <h1>《{book.data.title}》</h1>
       <p class="bd-sub">{book.data.subtitle}</p>
-      <p class="bd-author">{book.data.author}</p>
+      <p class="bd-author">
+        {book.data.author}
+        {book.data.repoUrl && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a href={book.data.repoUrl} target="_blank" rel="noopener noreferrer" class="bd-repo-link">
+              配套开源仓库 ↗
+            </a>
+          </>
+        )}
+      </p>
       <blockquote class="bd-quote">“{book.data.quote}”</blockquote>
+
+      {hasPdf && readHref && (
+        <div class="bd-actions" data-book-progress-wrap data-book-slug={book.id} data-total-pages={book.data.totalPages || ''}>
+          <a href={readHref} class="bd-btn bd-btn--primary" data-resume-link>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" />
+              <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" />
+            </svg>
+            <span data-resume-label>开始阅读</span>
+          </a>
+          <a href={book.data.pdfUrl} download class="bd-btn bd-btn--ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+            </svg>
+            <span>下载 PDF</span>
+          </a>
+        </div>
+      )}
     </header>
+
+    {hasPdf && readHref && book.data.chapters && book.data.chapters.length > 0 && (
+      <section class="bd-toc" aria-label="全书章节目录">
+        <div class="bd-toc__head">
+          <h2>全书目录</h2>
+          <span>点击章节直达对应页码</span>
+        </div>
+        <ol class="bd-toc__list">
+          {book.data.chapters.map((ch) => (
+            <li>
+              <a href={`${readHref}#page=${ch.page}`} class="bd-toc__item">
+                <span class="bd-toc__title">{ch.title}</span>
+                <span class="bd-toc__page">P.{ch.page}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
 
     <article class="prose">
       <Content />
@@ -58,6 +119,26 @@ const { Content } = await render(book);
       </section>
     )}
   </main>
+
+  <script>
+    function hydrateReadingProgress() {
+      document.querySelectorAll<HTMLElement>('[data-book-progress-wrap]').forEach((wrap) => {
+        const slug = wrap.dataset.bookSlug;
+        const total = parseInt(wrap.dataset.totalPages || '0', 10);
+        const label = wrap.querySelector<HTMLElement>('[data-resume-label]');
+        if (!slug || !label) return;
+        try {
+          const saved = parseInt(localStorage.getItem(`pdf-reader:${slug}:page`) || '0', 10);
+          if (saved > 1) {
+            label.textContent = total > 0 ? `继续阅读 · 第 ${saved} / ${total} 页` : `继续阅读 · 第 ${saved} 页`;
+          }
+        } catch {
+          // ignore storage errors
+        }
+      });
+    }
+    document.addEventListener('astro:page-load', hydrateReadingProgress);
+  </script>
 </BaseLayout>
 
 <style>
@@ -88,10 +169,137 @@ const { Content } = await render(book);
 
   .bd-meta {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     font-family: var(--mono);
     font-size: 0.78rem;
     color: var(--ink-soft);
+  }
+
+  .bd-repo-link {
+    color: var(--blueprint);
+    text-decoration: none;
+  }
+
+  .bd-repo-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .bd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .bd-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .bd-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .bd-btn--primary {
+    background: var(--clay);
+    color: #faf9f5;
+    border: 1px solid transparent;
+  }
+
+  .bd-btn--primary:hover {
+    background: var(--clay-text);
+  }
+
+  .bd-btn--ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+  }
+
+  .bd-btn--ghost:hover {
+    border-color: var(--clay);
+    color: var(--clay-text);
+  }
+
+  .bd-toc {
+    margin-bottom: 2.5rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+  }
+
+  .bd-toc__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.95rem;
+    flex-wrap: wrap;
+  }
+
+  .bd-toc__head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+  }
+
+  .bd-toc__head span {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .bd-toc__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .bd-toc__item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.52rem 0.7rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .bd-toc__item:hover {
+    background: var(--clay-soft);
+    color: var(--clay-text);
+  }
+
+  .bd-toc__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bd-toc__page {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-faint);
   }
 
   .bd-header h1 {

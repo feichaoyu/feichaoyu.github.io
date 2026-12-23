@@ -86,6 +86,18 @@ const books = defineCollection({
     thickness: z.number().default(46),
     quote: z.string(),
     relatedPostSlug: z.string().optional(),
+    pdfUrl: z.string().optional(),
+    totalPages: z.number().optional(),
+    version: z.string().optional(),
+    repoUrl: z.string().optional(),
+    chapters: z
+      .array(
+        z.object({
+          title: z.string(),
+          page: z.number(),
+        })
+      )
+      .optional(),
     order: z.number().default(99),
   }),
 });

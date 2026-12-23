@@ -59,12 +59,17 @@ const books = (await getCollection('books')).sort(
     </section>
 
     <section class="book-list-section" aria-label="读书笔记目录">
-      <h2>全部读书笔记</h2>
+      <h2>全部书目与笔记</h2>
       <div class="book-grid">
         {books.map((book) => (
           <a href={`/books/${book.id}/`} class="book-card" style={`--spine: ${book.data.spineColor};`}>
             <div class="book-card__bar"></div>
-            <div class="book-card__cat">{book.data.category} · {book.data.year}</div>
+            <div class="book-card__cat">
+              <span>{book.data.category} · {book.data.year}</span>
+              {book.data.pdfUrl && (
+                <span class="book-card__badge">全文可读{book.data.totalPages ? ` · ${book.data.totalPages} 页` : ''}</span>
+              )}
+            </div>
             <h3>{book.data.title}</h3>
             <div class="book-card__author">{book.data.author}</div>
             <p>“{book.data.quote}”</p>
@@ -160,9 +165,23 @@ const books = (await getCollection('books')).sort(
   }
 
   .book-card__cat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
     font-family: var(--mono);
     font-size: 0.72rem;
     color: var(--ink-faint);
+  }
+
+  .book-card__badge {
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: var(--clay-soft);
+    color: var(--clay-text);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
   }
 
   .book-card h3 {

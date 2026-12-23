@@ -9,7 +9,7 @@ spineAccent: "#1f1c16"
 height: 282
 thickness: 46
 quote: "永远不要靠直觉猜性能瓶颈。先提出方法论假设，再用火焰图与真实指标去证伪。"
-order: 5
+order: 6
 ---
 
 《性能之巅》教会我最重要的并不是几十条 `perf` 或 `bpftrace` 命令，而是面对陌生线上慢请求时的**排查纪律**：

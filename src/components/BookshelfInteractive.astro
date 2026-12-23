@@ -16,6 +16,7 @@ const SPINE_VARIANTS = [3, 1, 0, 2, 3, 1];
 
 // Geek line-art SVG emblems per book slug
 const EMBLEMS: Record<string, string> = {
+  'ai-agents-in-depth': `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="40" y1="40" x2="40" y2="14"/><line x1="40" y1="40" x2="58.4" y2="21.6"/><line x1="40" y1="40" x2="66" y2="40"/><line x1="40" y1="40" x2="58.4" y2="58.4"/><line x1="40" y1="40" x2="40" y2="66"/><line x1="40" y1="40" x2="21.6" y2="58.4"/><line x1="40" y1="40" x2="14" y2="40"/><line x1="40" y1="40" x2="21.6" y2="21.6"/><circle cx="40" cy="40" r="11" fill="#e6ecf4" stroke="#1f3a60" stroke-width="2.1"/><path d="M40 32.5l2.2 5.3 5.3 2.2-5.3 2.2-2.2 5.3-2.2-5.3-5.3-2.2 5.3-2.2z" fill="#1f3a60" stroke="none"/><circle cx="40" cy="14" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="58.4" cy="21.6" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="66" cy="40" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="58.4" cy="58.4" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="40" cy="66" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="21.6" cy="58.4" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="14" cy="40" r="4.2" fill="#faf9f5" stroke="#1f3a60"/><circle cx="21.6" cy="21.6" r="4.2" fill="#faf9f5" stroke="#1f3a60"/></svg>`,
   ddia: `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="24" x2="60" y2="24"/><line x1="20" y1="24" x2="40" y2="56"/><line x1="60" y1="24" x2="40" y2="56"/><line x1="40" y1="56" x2="64" y2="52"/><circle cx="20" cy="24" r="7" fill="#7fa7d1"/><circle cx="60" cy="24" r="7" fill="#d97757"/><circle cx="40" cy="56" r="7.5" fill="#e6b85c"/><circle cx="64" cy="52" r="5" fill="#678772"/></svg>`,
   'ai-engineering': `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="22" width="36" height="36" rx="6" fill="#f0d9c9"/><path d="M32 14v8M48 14v8M32 58v8M48 58v8M14 32h8M14 48h8M58 32h8M58 48h8"/><circle cx="40" cy="40" r="8" fill="#d97757"/><circle cx="40" cy="40" r="3" fill="#faf9f5"/></svg>`,
   'philosophy-of-software-design': `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="20" width="44" height="44" rx="5" fill="#dce7e0"/><rect x="28" y="20" width="24" height="12" rx="3" fill="#4a6b5b"/><line x1="28" y1="42" x2="52" y2="42"/><line x1="28" y1="52" x2="44" y2="52"/></svg>`,
@@ -60,6 +61,8 @@ const shelfBooks = books.map((book, idx) => {
   return {
     slug: book.id,
     href: `/books/${book.id}/`,
+    readHref: book.data.pdfUrl ? `/books/${book.id}/read/` : undefined,
+    hasPdf: Boolean(book.data.pdfUrl),
     title: book.data.title,
     author: book.data.author,
     subtitle: book.data.subtitle,
@@ -87,6 +90,8 @@ const totalWidthUnits = Number(
 const bookPayload = shelfBooks.map((b) => ({
   slug: b.slug,
   href: b.href,
+  readHref: b.readHref,
+  hasPdf: b.hasPdf,
   title: b.title,
   author: b.author,
   subtitle: b.subtitle,
@@ -189,7 +194,10 @@ const bookPayload = shelfBooks.map((b) => ({
               <div class="pg pg-r">
                 <p class="r-sum" data-modal-quote></p>
                 <p class="r-ex" data-modal-excerpt></p>
-                <a href="/books/" class="r-more" data-modal-link>读完整的笔记</a>
+                <div class="r-actions">
+                  <a href="/books/" class="r-sub-link" data-modal-detail hidden>简介与目录</a>
+                  <a href="/books/" class="r-more" data-modal-link>读完整的笔记</a>
+                </div>
               </div>
               <i class="ribbon" aria-hidden="true"></i>
             </div>
@@ -236,6 +244,8 @@ const bookPayload = shelfBooks.map((b) => ({
   interface BookPayloadItem {
     slug: string;
     href: string;
+    readHref?: string;
+    hasPdf?: boolean;
     title: string;
     author: string;
     subtitle: string;
@@ -529,9 +539,23 @@ const bookPayload = shelfBooks.map((b) => ({
         setText('[data-modal-excerpt]', item.excerpt);
 
         const linkEl = q<HTMLAnchorElement>('[data-modal-link]');
+        const detailEl = q<HTMLAnchorElement>('[data-modal-detail]');
         if (linkEl) {
-          linkEl.href = item.href;
-          linkEl.textContent = item.quote || item.excerpt ? '读完整的笔记' : '去这本书的页面';
+          if (item.hasPdf && item.readHref) {
+            linkEl.href = item.readHref;
+            linkEl.textContent = '开始阅读';
+          } else {
+            linkEl.href = item.href;
+            linkEl.textContent = item.quote || item.excerpt ? '读完整的笔记' : '去这本书的页面';
+          }
+        }
+        if (detailEl) {
+          if (item.hasPdf) {
+            detailEl.href = item.href;
+            detailEl.hidden = false;
+          } else {
+            detailEl.hidden = true;
+          }
         }
       };
 
@@ -1539,9 +1563,32 @@ const bookPayload = shelfBooks.map((b) => ({
     mask-image: linear-gradient(#000 58%, transparent 98%);
   }
 
-  .r-more {
-    align-self: flex-end;
+  .r-actions {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 1rem;
     margin-top: 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  .r-sub-link {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    color: #7a5f4c;
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+
+  .r-sub-link:hover {
+    color: #4a2e1f;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .r-more {
     font-family: var(--brush);
     font-size: 1.1rem;
     letter-spacing: 0.06em;
@@ -1801,21 +1848,22 @@ const bookPayload = shelfBooks.map((b) => ({
     transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1) 0.75s;
   }
 
-  .reader[data-state="open"] :is(.r-sum, .r-ex, .r-more, .l-art, .l-t, .l-sub, .l-a, .l-when, .ribbon) {
+  .reader[data-state="open"] :is(.r-sum, .r-ex, .r-sub-link, .r-more, .l-art, .l-t, .l-sub, .l-a, .l-when, .ribbon) {
     opacity: 1;
     transform: none;
     transition: opacity 1s var(--shelf-ease) var(--d), transform 1.1s var(--shelf-ease-out) var(--d);
   }
 
-  .reader[data-state="open"] .ribbon { --d: 1.4s; }
-  .reader[data-state="open"] .l-art  { --d: 1.5s; }
-  .reader[data-state="open"] .l-t    { --d: 1.575s; }
-  .reader[data-state="open"] .r-sum  { --d: 1.6s; }
-  .reader[data-state="open"] .l-sub  { --d: 1.66s; }
-  .reader[data-state="open"] .l-a    { --d: 1.74s; }
-  .reader[data-state="open"] .r-ex   { --d: 1.725s; }
-  .reader[data-state="open"] .r-more { --d: 1.85s; }
-  .reader[data-state="open"] .l-when { --d: 1.9s; }
+  .reader[data-state="open"] .ribbon     { --d: 1.4s; }
+  .reader[data-state="open"] .l-art      { --d: 1.5s; }
+  .reader[data-state="open"] .l-t        { --d: 1.575s; }
+  .reader[data-state="open"] .r-sum      { --d: 1.6s; }
+  .reader[data-state="open"] .l-sub      { --d: 1.66s; }
+  .reader[data-state="open"] .l-a        { --d: 1.74s; }
+  .reader[data-state="open"] .r-ex       { --d: 1.725s; }
+  .reader[data-state="open"] .r-sub-link { --d: 1.82s; }
+  .reader[data-state="open"] .r-more     { --d: 1.85s; }
+  .reader[data-state="open"] .l-when     { --d: 1.9s; }
 
   .reader[data-state="open"] .shut {
     opacity: 1;
@@ -1832,7 +1880,7 @@ const bookPayload = shelfBooks.map((b) => ({
     transition: perspective 0.8s var(--shelf-ease) 0.4s, perspective-origin 0.8s var(--shelf-ease) 0.4s;
   }
 
-  .reader[data-state="closing"] :is(.r-sum, .r-ex, .r-more, .l-art, .l-t, .l-sub, .l-a, .l-when, .ribbon, .shut) {
+  .reader[data-state="closing"] :is(.r-sum, .r-ex, .r-sub-link, .r-more, .l-art, .l-t, .l-sub, .l-a, .l-when, .ribbon, .shut) {
     transition: opacity 0.25s var(--shelf-ease), transform 0.25s var(--shelf-ease);
   }
 
