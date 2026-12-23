@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-27
+---
+
 # 11｜扩展：OpenTelemetry 全链路监控与成本管理
 
 ![头图](./images/12-cover.webp)

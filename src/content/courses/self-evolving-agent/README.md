@@ -6,6 +6,7 @@ level: "前沿实战"
 summary: "深入拆解执行引擎、上下文引擎、会话分支、渐进披露、Hermes 递归自我改进、增量 Skill 演化、业务对照评测、Langfuse 数据集与 SkillClaw 多 Agent 经验分发，端到端构建可自进化的 Oncall Agent。"
 accent: "#56789e"
 order: 4
+pubDate: 2026-11-20
 ---
 
 本课程共 **30 讲**，围绕核心模块层层递进：

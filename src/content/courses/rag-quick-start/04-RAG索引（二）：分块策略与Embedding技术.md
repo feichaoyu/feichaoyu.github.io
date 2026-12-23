@@ -1,3 +1,7 @@
+---
+pubDate: 2024-09-02
+---
+
 # 04｜RAG索引（二）：分块策略与Embedding技术
 
 ![头图](./images/04-cover.webp)

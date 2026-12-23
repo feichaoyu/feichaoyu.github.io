@@ -6,6 +6,7 @@ level: "系统实战"
 summary: "面向 Python 开发者的 12 讲体系化 AI Agent 实战课程：从零手写异步传输层、多模型路由、状态机内核、MCP/Skills、混合 RAG、多智能体与上下文工程，到可观测安全、LangGraph 编排与 Google ADK / A2A 跨进程互联。"
 accent: "#b8893f"
 order: 1
+pubDate: 2026-12-22
 ---
 
 这门 12 讲完整课程面向具备 Python 基础的工程师，坚持**「先从零手写原理，再驾驭工业框架与开放协议」**的工程路线：

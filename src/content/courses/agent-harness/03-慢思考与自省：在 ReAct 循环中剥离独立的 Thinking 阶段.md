@@ -1,3 +1,7 @@
+---
+pubDate: 2026-04-22
+---
+
 # 03｜慢思考与自省：在 ReAct 循环中剥离独立的 Thinking 阶段
 
 ![头图](./images/03-cover.png)

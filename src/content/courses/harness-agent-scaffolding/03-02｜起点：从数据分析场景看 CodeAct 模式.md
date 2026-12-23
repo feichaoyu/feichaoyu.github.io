@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-07
+---
+
 # 02｜起点：从数据分析场景看 CodeAct 模式
 
 ![头图](./images/03-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-11-24
+---
+
 # FDE：工程师如何把 Agent 带进真实业务
 
 ![头图](./images/10-cover.webp)

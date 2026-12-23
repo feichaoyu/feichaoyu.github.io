@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-10
+---
+
 # 11｜指令文件腐化：AGENTS.md 越来越长，Agent 反而变笨了
 
 ![头图](./images/12-cover.webp)

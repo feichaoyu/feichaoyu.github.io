@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-29
+---
+
 # 12｜起点：Deepagents 快速入门与 LangChain 老项目升级
 
 ![头图](./images/13-cover.webp)

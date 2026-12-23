@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-10
+---
+
 # Loop Engineering：如何把 Agent 的循环工程化
 
 ![头图](./images/07-cover.webp)

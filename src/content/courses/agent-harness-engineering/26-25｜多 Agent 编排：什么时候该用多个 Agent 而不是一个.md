@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-21
+---
+
 # 25｜多 Agent 编排：什么时候该用多个 Agent 而不是一个
 
 今天我们要讲的主题是多 Agent 编排（Multi-Agent Orchestration）。

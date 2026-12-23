@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-07
+---
+
 # 16｜传统监控对 Agent 几乎无效： 搭建 Agent 全链路监控体系
 
 ![头图](./images/16-cover.webp)

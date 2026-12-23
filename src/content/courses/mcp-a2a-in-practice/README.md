@@ -6,6 +6,7 @@ level: "协议实战"
 summary: "全面剖析 MCP 与 A2A 两大开放协议：涵盖协议层与传输层底层架构、Resources/Prompts/Tools/Sampling 四大原语，基于 CrewAI、LangGraph、LlamaIndex 的多框架 A2A 实战，以及 OAuth 授权与安全攻防。"
 accent: "#457b9d"
 order: 9
+pubDate: 2025-12-15
 ---
 
 本课程共 **26 讲**，围绕核心模块层层递进：

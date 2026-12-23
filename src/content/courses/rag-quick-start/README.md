@@ -6,6 +6,7 @@ level: "快速上手"
 summary: "用精炼紧凑的 11 讲路线，系统跑通 RAG 核心全流程：场景选型、文档解析、分块策略与 Embedding、向量数据库原理、混合检索与重排序、Prompt 生成、评估优化、Modular RAG 与微软 GraphRAG。"
 accent: "#678772"
 order: 11
+pubDate: 2024-09-18
 ---
 
 本课程共 **11 讲**，围绕核心模块层层递进：

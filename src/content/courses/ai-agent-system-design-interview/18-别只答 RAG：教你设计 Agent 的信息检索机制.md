@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-19
+---
+
 # 18｜别只答 RAG：教你设计 Agent 的信息检索机制
 
 ![头图](./images/18-cover.webp)

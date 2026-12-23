@@ -1,3 +1,7 @@
+---
+pubDate: 2025-07-04
+---
+
 # 13｜智能画师：用CrewAI和A2A创建绘画智能体
 
 ![头图](./images/14-cover.webp)

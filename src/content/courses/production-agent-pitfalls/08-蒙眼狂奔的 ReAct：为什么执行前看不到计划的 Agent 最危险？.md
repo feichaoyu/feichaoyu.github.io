@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-19
+---
+
 # 08｜蒙眼狂奔的 ReAct：为什么执行前看不到计划的 Agent 最危险？
 
 ![头图](./images/08-cover.webp)

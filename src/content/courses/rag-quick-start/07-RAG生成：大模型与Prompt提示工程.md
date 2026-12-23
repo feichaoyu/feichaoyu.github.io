@@ -1,3 +1,7 @@
+---
+pubDate: 2024-09-09
+---
+
 # 07｜RAG生成：大模型与Prompt提示工程
 
 ![头图](./images/07-cover.webp)

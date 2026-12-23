@@ -1,3 +1,7 @@
+---
+pubDate: 2025-07-07
+---
+
 # 14｜财务助手：用LangGraph和A2A实现货币兑换Agent
 
 ![头图](./images/15-cover.webp)

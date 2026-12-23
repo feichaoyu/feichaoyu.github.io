@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-22
+---
+
 # 06｜Replan（上）：计划赶不上变化？Agent 需要“随机应变”
 
 ![头图](./images/06-cover.webp)

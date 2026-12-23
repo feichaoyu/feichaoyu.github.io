@@ -6,6 +6,7 @@ level: "课件精讲"
 summary: "以高清结构化幻灯片精讲形式，系统拆解多 Agent 工程化落地全链路：覆盖 AI 编程范式转换、Memory、Sub-Agents、Skills、Hooks、MCP、CI/CD、成本控制、多 Agent 设计模式、LangGraph、OpenClaw vs Claude Code、Harness Engineering、SDD 与 Loop Engineering。"
 accent: "#7f5539"
 order: 8
+pubDate: 2026-11-23
 ---
 
 本课程共 **21 讲**（整理自全套精讲课件，共保留 **572** 张高清幻灯片，点击任意课件图片可全屏放大浏览），按四大阶段递进：

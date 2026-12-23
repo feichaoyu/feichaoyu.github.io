@@ -1,3 +1,7 @@
+---
+pubDate: 2025-06-07
+---
+
 # 02｜来而有往：A2A 协议是 Agent 之间的桥梁
 
 ![头图](./images/03-cover.webp)

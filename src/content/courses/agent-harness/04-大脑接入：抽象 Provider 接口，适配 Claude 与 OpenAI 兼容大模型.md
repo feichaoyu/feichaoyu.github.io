@@ -1,3 +1,7 @@
+---
+pubDate: 2026-04-24
+---
+
 # 04｜大脑接入：抽象 Provider 接口，适配 Claude 与 OpenAI 兼容大模型
 
 ![头图](./images/04-cover.png)

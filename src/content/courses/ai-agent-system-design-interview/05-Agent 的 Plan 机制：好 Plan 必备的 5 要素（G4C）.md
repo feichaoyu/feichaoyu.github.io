@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-20
+---
+
 # 05｜Agent 的 Plan 机制：好 Plan 必备的 5 要素（G4C）
 
 ![头图](./images/05-cover.webp)

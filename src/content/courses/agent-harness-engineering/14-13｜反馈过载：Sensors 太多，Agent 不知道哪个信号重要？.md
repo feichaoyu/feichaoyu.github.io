@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-15
+---
+
 # 13｜反馈过载：Sensors 太多，Agent 不知道哪个信号重要？
 
 ![头图](./images/14-cover.webp)

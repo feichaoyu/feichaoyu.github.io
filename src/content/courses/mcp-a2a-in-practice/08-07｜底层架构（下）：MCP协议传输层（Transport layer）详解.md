@@ -1,3 +1,7 @@
+---
+pubDate: 2025-06-20
+---
+
 # 07｜底层架构（下）：MCP协议传输层（Transport layer）详解
 
 在上一课中，我们深入剖析了 MCP 的协议层，揭示了 BaseSession 如何在 JSON-RPC 之上完成 SessionMessage 的帧化、请求–响应关联、并发收发与通知分发，让客户端和服务端只需关注高层的请求处理和工具调用。

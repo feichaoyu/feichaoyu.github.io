@@ -47,6 +47,7 @@ const courses = defineCollection({
     summary: z.string().optional(),
     lessons: z.array(z.string()).default([]),
     accent: z.string().default('#56789e'),
+    pubDate: z.coerce.date().optional(),
     order: z.number().default(99),
   }),
 });

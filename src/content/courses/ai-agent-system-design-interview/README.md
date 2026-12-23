@@ -6,6 +6,7 @@ level: "系统设计"
 summary: "围绕真实系统设计面试高频考点，逐层拆解输入规范化与三层意图识别、Plan/Replan 与 TAO/ReAct 循环、动态 Context 窗口编排与摘要压缩、用户画像建模、Agent 检索优化与线上评估度量体系。"
 accent: "#6d597a"
 order: 6
+pubDate: 2026-10-16
 ---
 
 本课程共 **30 讲**，围绕核心模块层层递进：

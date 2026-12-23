@@ -1,3 +1,7 @@
+---
+pubDate: 2025-06-07
+---
+
 # 01｜开箱即用：MCP是LLM开发范式的增强
 
 ![头图](./images/02-cover.webp)

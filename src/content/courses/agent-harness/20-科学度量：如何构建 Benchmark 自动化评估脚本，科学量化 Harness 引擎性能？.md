@@ -1,3 +1,7 @@
+---
+pubDate: 2026-06-05
+---
+
 # 20｜科学度量：如何构建 Benchmark 自动化评估脚本，科学量化 Harness 引擎性能？
 
 ![头图](./images/20-cover.jpg)

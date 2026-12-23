@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-17
+---
+
 # DeepSeek Harness：插件化 Agent 框架与生态入门
 
 ![头图](./images/22-cover.webp)

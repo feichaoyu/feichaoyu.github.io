@@ -1,3 +1,7 @@
+---
+pubDate: 2026-05-25
+---
+
 # 15｜行为干预：防止 Agent 陷入“死循环”的 System Reminders 机制
 
 欢迎来到《从 0 开始构建 Agent Harness》专栏的第十五讲。

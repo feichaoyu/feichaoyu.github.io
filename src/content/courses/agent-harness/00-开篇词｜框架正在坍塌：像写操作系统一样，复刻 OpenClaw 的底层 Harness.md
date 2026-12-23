@@ -1,3 +1,7 @@
+---
+pubDate: 2026-04-19
+---
+
 # 开篇词｜框架正在坍塌：像写操作系统一样，复刻 OpenClaw 的底层 Harness
 
 ![头图](./images/00-cover.png)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-07
+---
+
 # 直播回放：5 倍效率提升，用 DeepAgents 重构 Agent 开发流
 
 ![头图](./images/02-cover.webp)

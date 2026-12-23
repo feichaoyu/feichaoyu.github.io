@@ -1,7 +1,12 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAllCourses, type ResolvedCourse } from '@/lib/courses';
+import {
+  getAllCourses,
+  formatShortDate,
+  formatCourseDateRange,
+  type ResolvedCourse,
+} from '@/lib/courses';
 import { SITE } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -20,6 +25,7 @@ const { course } = Astro.props;
 const { Content } = await render(course.entry);
 const lessons = course.lessons;
 const firstLesson = lessons[0];
+const courseDateLabel = formatCourseDateRange(course.startDate, course.pubDate);
 ---
 
 <BaseLayout
@@ -41,6 +47,12 @@ const firstLesson = lessons[0];
         <span>{course.level}</span>
         <span aria-hidden="true">·</span>
         <span>共 {lessons.length} 讲</span>
+        {courseDateLabel && (
+          <>
+            <span aria-hidden="true">·</span>
+            <time datetime={course.pubDate?.toISOString()}>{courseDateLabel}</time>
+          </>
+        )}
       </div>
       <h1 class="cd-title">{course.title}</h1>
       <p class="cd-sub">{course.subtitle}</p>
@@ -62,6 +74,12 @@ const firstLesson = lessons[0];
       <div class="cd-syllabus__head">
         <h2>课程合集目录</h2>
         <span>共 {lessons.length} 讲</span>
+        {courseDateLabel && (
+          <>
+            <span aria-hidden="true">·</span>
+            <time datetime={course.pubDate?.toISOString()}>{courseDateLabel}</time>
+          </>
+        )}
       </div>
 
       <ol class="cd-list">
@@ -73,11 +91,19 @@ const firstLesson = lessons[0];
               <div class="cd-item__body">
                 <h3>{lesson.title}</h3>
                 {lesson.description && <p>{lesson.description}</p>}
-                {(lesson.tags.length > 0 || lesson.readingTime) && (
+                {(lesson.tags.length > 0 || lesson.pubDate || lesson.readingTime) && (
                   <div class="cd-item__tags">
                     {lesson.tags.map((t) => (
                       <span class="tag-chip">#{t}</span>
                     ))}
+                    {lesson.pubDate && (
+                      <time class="cd-item__date" datetime={lesson.pubDate.toISOString()}>
+                        {formatShortDate(lesson.pubDate)}
+                      </time>
+                    )}
+                    {lesson.pubDate && lesson.readingTime && (
+                      <span class="cd-item__sep" aria-hidden="true">·</span>
+                    )}
                     {lesson.readingTime && (
                       <span class="cd-item__time">约 {lesson.readingTime}</span>
                     )}
@@ -270,11 +296,20 @@ const firstLesson = lessons[0];
     gap: 0.4rem;
   }
 
+  .cd-item__date,
+  .cd-item__sep,
   .cd-item__time {
     font-family: var(--mono);
     font-size: 0.72rem;
     color: var(--ink-faint);
+  }
+
+  .cd-item__date {
     margin-left: 0.2rem;
+  }
+
+  .cd-item__time {
+    margin-left: 0;
   }
 
   .cd-item__arrow {

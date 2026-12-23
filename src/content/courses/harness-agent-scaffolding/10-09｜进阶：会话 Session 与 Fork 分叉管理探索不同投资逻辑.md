@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-22
+---
+
 # 09｜进阶：会话 Session 与 Fork 分叉管理探索不同投资逻辑
 
 ![头图](./images/10-cover.webp)

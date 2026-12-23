@@ -1,3 +1,7 @@
+---
+pubDate: 2025-06-18
+---
+
 # 06｜底层架构（上）：MCP 协议层（Protocol layer）详解
 
 ![头图](./images/07-cover.webp)

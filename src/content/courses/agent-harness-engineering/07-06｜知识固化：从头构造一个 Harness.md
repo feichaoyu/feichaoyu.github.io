@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-31
+---
+
 # 06｜知识固化：从头构造一个 Harness
 
 ![头图](./images/07-cover.webp)

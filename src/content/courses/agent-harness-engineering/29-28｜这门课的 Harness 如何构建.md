@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-28
+---
+
 # 28｜这门课的 Harness 如何构建
 
 ![头图](./images/29-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-24
+---
+
 # 03｜一个例子：从零搭建背单词 Harness
 
 ![头图](./images/04-cover.webp)

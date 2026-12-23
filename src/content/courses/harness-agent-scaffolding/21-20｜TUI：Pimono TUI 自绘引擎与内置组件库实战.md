@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-17
+---
+
 # 20｜TUI：Pimono TUI 自绘引擎与内置组件库实战
 
 ![头图](./images/21-cover.webp)

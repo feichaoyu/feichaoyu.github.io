@@ -1,3 +1,7 @@
+---
+pubDate: 2024-10-25
+---
+
 # 23｜他山之石：GraphRAG等13种RAG前沿技术
 
 ![头图](./images/24-cover.webp)

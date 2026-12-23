@@ -1,3 +1,7 @@
+---
+pubDate: 2026-04-27
+---
+
 # 05｜动作延伸：构建强扩展性的 Tool Registry 与分发机制
 
 ![头图](./images/05-cover.jpg)

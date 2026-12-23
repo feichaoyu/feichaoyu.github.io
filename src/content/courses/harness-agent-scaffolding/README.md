@@ -6,6 +6,7 @@ level: "硬核实战"
 summary: "围绕 Smolagents、Claude Agent SDK、DeepAgents 与 Pimono 四套代表性 Harness 脚手架，通过数据分析、金融研报、LLM-Wiki 知识库与合同审查四个真实业务项目，掌握生产级 Agent 开发范式。"
 accent: "#b5654d"
 order: 3
+pubDate: 2026-08-21
 ---
 
 本课程共 **24 讲**，围绕核心模块层层递进：

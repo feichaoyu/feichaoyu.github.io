@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-16
+---
+
 # 23｜自我改进：让 Harness 越用越聪明
 
 ![头图](./images/24-cover.webp)

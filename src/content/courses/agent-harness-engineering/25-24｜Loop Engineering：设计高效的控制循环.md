@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-19
+---
+
 # 24｜Loop Engineering：设计高效的控制循环
 
 ![头图](./images/25-cover.webp)

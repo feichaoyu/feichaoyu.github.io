@@ -6,6 +6,7 @@ level: "架构进阶"
 summary: "系统讲解 Agent 驾驭工程（Harness Engineering）的核心原理、四大子系统、14 类常见失效模式与对策、Skills 封装、内建质量、自我改进与 Loop Engineering，并结合遗留系统改造实战演练。"
 accent: "#c96442"
 order: 2
+pubDate: 2026-11-04
 ---
 
 本课程共 **33 讲**，围绕核心模块层层递进：

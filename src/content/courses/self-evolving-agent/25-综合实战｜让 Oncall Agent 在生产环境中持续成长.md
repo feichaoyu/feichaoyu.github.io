@@ -1,3 +1,7 @@
+---
+pubDate: 2026-11-11
+---
+
 # 综合实战｜让 Oncall Agent 在生产环境中持续成长
 
 ![头图](./images/25-cover.webp)

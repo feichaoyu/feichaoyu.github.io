@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-22
+---
+
 # 直播回放｜从独立作业到经验成长：企业 Agent Harness 落地指南
 
 ![头图](./images/01-cover.webp)

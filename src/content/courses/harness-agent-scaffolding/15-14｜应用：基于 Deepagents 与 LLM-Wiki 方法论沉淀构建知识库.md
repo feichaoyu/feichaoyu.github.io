@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-03
+---
+
 # 14｜应用：基于 Deepagents 与 LLM-Wiki 方法论沉淀构建知识库
 
 ![头图](./images/15-cover.webp)

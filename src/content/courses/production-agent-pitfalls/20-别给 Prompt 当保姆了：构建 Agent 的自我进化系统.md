@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-16
+---
+
 # 20｜别给 Prompt 当保姆了：构建 Agent 的自我进化系统
 
 ![头图](./images/20-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2024-09-16
+---
+
 # 07｜改进RAG应用：诊断调试和支持Java、.NET的MIS系统
 
 ![头图](./images/07-cover.webp)

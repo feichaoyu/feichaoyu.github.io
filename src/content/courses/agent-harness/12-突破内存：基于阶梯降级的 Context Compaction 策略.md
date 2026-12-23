@@ -1,3 +1,7 @@
+---
+pubDate: 2026-05-18
+---
+
 # 12｜突破内存：基于阶梯降级的 Context Compaction 策略
 
 ![头图](./images/12-cover.jpg)

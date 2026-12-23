@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-17
+---
+
 # DeepSeek Harness (dsh) 全插件化架构的组合、执行与记录
 
 ![头图](./images/08-cover.webp)

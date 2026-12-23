@@ -1,3 +1,7 @@
+---
+pubDate: 2026-11-09
+---
+
 # 23｜自进化 Oncall Agent：把每一层接成一条线
 
 ![头图](./images/24-cover.webp)

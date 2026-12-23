@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-26
+---
+
 # 17｜Skill Curation：方法越积越多，谁来整理整个技能库?
 
 ![头图](./images/18-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-27
+---
+
 # 直播回放｜Agent Harness 会是新时代的 App 吗？
 
 ![头图](./images/01-cover.webp)

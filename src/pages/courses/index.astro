@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAllCourses } from '@/lib/courses';
+import { getAllCourses, formatShortDate, formatCourseDateRange } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
 const courses = await getAllCourses();
@@ -45,6 +45,7 @@ const PREVIEW_LIMIT = 3;
     <section class="courses-grid" aria-label="课程列表">
       {courses.map((course, idx) => {
         const remaining = course.lessons.length - PREVIEW_LIMIT;
+        const courseDateLabel = formatCourseDateRange(course.startDate, course.pubDate);
         return (
           <article
             class="course-card"
@@ -74,6 +75,11 @@ const PREVIEW_LIMIT = 3;
                   <a href={lesson.url} class="course-lesson-row">
                     <span class="course-lesson-no">{String(i + 1).padStart(2, '0')}</span>
                     <span class="course-lesson-title">{lesson.title}</span>
+                    {lesson.pubDate && (
+                      <time class="course-lesson-date" datetime={lesson.pubDate.toISOString()}>
+                        {formatShortDate(lesson.pubDate)}
+                      </time>
+                    )}
                   </a>
                 </li>
               ))}
@@ -81,7 +87,7 @@ const PREVIEW_LIMIT = 3;
 
             <div class="course-card__foot">
               <span class="course-card__more-hint">
-                {remaining > 0 ? `还有 ${remaining} 讲` : `共 ${course.lessons.length} 讲`}
+                {courseDateLabel ? `${courseDateLabel} · ` : ''}{remaining > 0 ? `还有 ${remaining} 讲` : `共 ${course.lessons.length} 讲`}
               </span>
               <a href={`/courses/${course.slug}/`} class="course-card__cta">
                 <span>完整大纲</span>
@@ -372,12 +378,22 @@ const PREVIEW_LIMIT = 3;
   }
 
   .course-lesson-title {
+    flex: 1;
+    min-width: 0;
     font-family: var(--sans);
     font-size: 0.86rem;
     line-height: 1.48;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .course-lesson-date {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
   }
 
   .course-card__foot {

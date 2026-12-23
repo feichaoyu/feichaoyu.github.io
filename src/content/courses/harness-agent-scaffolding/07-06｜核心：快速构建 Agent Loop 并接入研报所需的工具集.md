@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-15
+---
+
 # 06｜核心：快速构建 Agent Loop 并接入研报所需的工具集
 
 ![头图](./images/07-cover.webp)

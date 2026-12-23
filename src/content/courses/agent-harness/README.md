@@ -6,6 +6,7 @@ level: "硬核实战"
 summary: "抛弃厚重的黑盒框架，使用 Go 语言从零手写一套轻量、可控、可观测的工业级 Agent Harness 引擎（go-tiny-claw）：涵盖 Main Loop、独立 Thinking、多模型 Provider、极简工具与并发执行、上下文压缩与文件记忆、错误自愈、Middleware 安全审批、Subagent 与 Benchmark 评测。"
 accent: "#d97757"
 order: 0
+pubDate: 2026-06-10
 ---
 
 当大模型原生具备强大的规划与工具调用能力后，传统的静态工作流与厚重框架反而成了束缚。<strong>Harness（驾驭工程）</strong>的本质，是为大模型编写一个轻量级微型操作系统：管理上下文内存、调度极简物理工具、隔离会话与子任务，并在失控或高危操作前及时拦截。

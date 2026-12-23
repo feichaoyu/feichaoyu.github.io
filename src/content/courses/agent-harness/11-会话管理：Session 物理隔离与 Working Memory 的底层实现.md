@@ -1,3 +1,7 @@
+---
+pubDate: 2026-05-15
+---
+
 # 11｜会话管理：Session 物理隔离与 Working Memory 的底层实现
 
 ![头图](./images/11-cover.jpg)

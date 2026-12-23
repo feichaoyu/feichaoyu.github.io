@@ -1,3 +1,7 @@
+---
+pubDate: 2026-11-04
+---
+
 # 21｜SkillClaw（上）：怎样从多个在线 Agent 的经历中蒸馏 Skill？
 
 ![头图](./images/22-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2025-10-20
+---
+
 # 22｜从OpenAI DevDay 2025看MCP和AI开发生态新动向
 
 ![头图](./images/25-cover.webp)

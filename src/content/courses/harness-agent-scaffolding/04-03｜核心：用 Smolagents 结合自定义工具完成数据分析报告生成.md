@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-08
+---
+
 # 03｜核心：用 Smolagents 结合自定义工具完成数据分析报告生成
 
 ![头图](./images/04-cover.webp)

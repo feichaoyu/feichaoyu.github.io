@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-24
+---
+
 # 10｜扩展：Hooks 机制的实战应用
 
 ![头图](./images/11-cover.webp)

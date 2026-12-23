@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-23
+---
+
 # 16｜增量 Skill 演化：Agent 服务怎样持续适应新需求？
 
 ![头图](./images/17-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-06-03
+---
+
 # 19｜洞察黑盒：为 Agent 引入 Tracing 机制复盘失败决策路径
 
 ![头图](./images/19-cover.jpg)

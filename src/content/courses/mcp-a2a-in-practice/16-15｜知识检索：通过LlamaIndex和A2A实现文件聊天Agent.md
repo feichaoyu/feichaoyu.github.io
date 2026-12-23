@@ -1,3 +1,7 @@
+---
+pubDate: 2025-07-09
+---
+
 # 15｜知识检索：通过LlamaIndex和A2A实现文件聊天Agent
 
 ![头图](./images/16-cover.webp)

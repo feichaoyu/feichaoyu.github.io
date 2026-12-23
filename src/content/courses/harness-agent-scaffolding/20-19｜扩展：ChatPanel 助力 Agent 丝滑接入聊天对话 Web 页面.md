@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-14
+---
+
 # 19｜扩展：ChatPanel 助力 Agent 丝滑接入聊天对话 Web 页面
 
 ![头图](./images/20-cover.webp)

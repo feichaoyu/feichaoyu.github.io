@@ -1,3 +1,7 @@
+---
+pubDate: 2025-06-30
+---
+
 # 11｜人在环路：通过Sampling机制实现人机互动
 
 ![头图](./images/12-cover.webp)

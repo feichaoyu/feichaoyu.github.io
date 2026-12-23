@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-13
+---
+
 # 05｜起点：从复杂金融任务看Claude Agent SDK
 
 ![头图](./images/06-cover.webp)

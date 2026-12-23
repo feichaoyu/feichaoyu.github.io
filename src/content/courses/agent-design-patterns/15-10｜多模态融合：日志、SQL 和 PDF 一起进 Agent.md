@@ -1,3 +1,7 @@
+---
+pubDate: 2026-06-12
+---
+
 # 10｜多模态融合：日志、SQL 和 PDF 一起进 Agent
 
 ![头图](./images/15-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2024-10-23
+---
+
 # 22｜取长补短：如何借鉴LangChain、LlamIndex等RAG框架的优点
 
 ![头图](./images/23-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-05-12
+---
+
 # 10｜提示词组装：告别面条代码，动态加载 AGENTS.md 与外挂 Skills
 
 ![头图](./images/10-cover.jpg)

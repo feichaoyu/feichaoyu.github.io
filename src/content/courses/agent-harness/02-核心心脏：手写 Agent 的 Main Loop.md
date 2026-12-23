@@ -1,3 +1,7 @@
+---
+pubDate: 2026-04-19
+---
+
 # 02｜核心心脏：手写 Agent 的 Main Loop
 
 ![头图](./images/02-cover.png)

@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-23
+---
+
 # 26｜构造内部 Harness
 
 ![头图](./images/27-cover.webp)

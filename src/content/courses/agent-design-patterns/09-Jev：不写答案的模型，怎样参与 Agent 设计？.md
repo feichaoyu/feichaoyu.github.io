@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-21
+---
+
 # Jev：不写答案的模型，怎样参与 Agent 设计？
 
 ![头图](./images/09-cover.webp)

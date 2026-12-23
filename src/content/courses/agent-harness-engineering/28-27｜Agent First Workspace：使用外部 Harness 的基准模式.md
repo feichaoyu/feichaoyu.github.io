@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-26
+---
+
 # 27｜Agent First Workspace：使用外部 Harness 的基准模式
 
 今天我们要讲的是 Agent 优先工作区（Agent First Workspace）。Agent 优先工作区是我在今年（2026 年）设计的一种使用 Harness 的基准模式。现在几乎已经成为我构建不同 Harness 的起点了。

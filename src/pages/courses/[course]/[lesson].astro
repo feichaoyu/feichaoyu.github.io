@@ -4,7 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import CodeEnhance from '@/components/CodeEnhance.astro';
 import ImageLightbox from '@/components/ImageLightbox.astro';
-import { getAllCourses, type ResolvedCourse, type ResolvedLesson } from '@/lib/courses';
+import { getAllCourses, formatFullDate, type ResolvedCourse, type ResolvedLesson } from '@/lib/courses';
 import { SITE } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -60,6 +60,12 @@ const tocHeadings = headings.filter((h) => h.depth >= 2);
       <article class="post-article">
         <header class="post-header">
           <div class="post-meta">
+            {lesson.pubDate && (
+              <>
+                <time datetime={lesson.pubDate.toISOString()}>{formatFullDate(lesson.pubDate)}</time>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
             <span>第 {String(lessonIndex).padStart(2, '0')} / {lessonTotal} 讲</span>
             {lesson.readingTime && (
               <>
@@ -155,6 +161,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 2);
 
   .post-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.55rem;
     font-family: var(--mono);

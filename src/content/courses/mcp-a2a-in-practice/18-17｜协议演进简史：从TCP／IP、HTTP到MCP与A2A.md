@@ -1,3 +1,7 @@
+---
+pubDate: 2025-08-11
+---
+
 # 17｜协议演进简史：从TCP/IP、HTTP到MCP与A2A
 
 ![头图](./images/20-cover.webp)

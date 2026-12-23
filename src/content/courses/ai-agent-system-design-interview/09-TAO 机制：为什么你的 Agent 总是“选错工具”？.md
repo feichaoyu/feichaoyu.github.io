@@ -1,3 +1,7 @@
+---
+pubDate: 2026-07-29
+---
+
 # 09｜TAO 机制：为什么你的 Agent 总是“选错工具”？
 
 ![头图](./images/09-cover.webp)

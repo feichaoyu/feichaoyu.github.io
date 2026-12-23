@@ -1,3 +1,7 @@
+---
+pubDate: 2024-09-18
+---
+
 # 10｜进阶（二）：微软GraphRAG
 
 ![头图](./images/10-cover.webp)

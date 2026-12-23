@@ -22,9 +22,41 @@ export interface ResolvedCourse {
   level: string;
   summary: string;
   accent: string;
+  pubDate?: Date;
+  startDate?: Date;
   order: number;
   entry: CollectionEntry<'courses'>;
   lessons: ResolvedLesson[];
+}
+
+export function formatFullDate(date?: Date): string {
+  if (!date) return '';
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
+export function formatShortDate(date?: Date): string {
+  if (!date) return '';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function formatCourseDateRange(startDate?: Date, endDate?: Date): string {
+  const s = startDate || endDate;
+  const e = endDate || startDate;
+  if (!s || !e) return '';
+  const sy = s.getFullYear();
+  const sm = String(s.getMonth() + 1).padStart(2, '0');
+  const ey = e.getFullYear();
+  const em = String(e.getMonth() + 1).padStart(2, '0');
+  if (formatShortDate(s) === formatShortDate(e)) {
+    return formatShortDate(e);
+  }
+  if (sy === ey && sm === em) {
+    return `${ey}-${em}`;
+  }
+  return `${sy}-${sm} ～ ${ey}-${em}`;
 }
 
 function stripMarkdown(input: string): string {
@@ -174,6 +206,15 @@ export async function getAllCourses(): Promise<ResolvedCourse[]> {
           .filter((item): item is NonNullable<typeof item> => Boolean(item));
       }
 
+      const lessonDates = resolvedLessons
+        .map((l) => l.pubDate)
+        .filter((d): d is Date => Boolean(d))
+        .sort((a, b) => a.valueOf() - b.valueOf());
+      const earliestLessonDate = lessonDates[0];
+      const latestLessonDate = lessonDates[lessonDates.length - 1];
+      const pubDate = course.data.pubDate || latestLessonDate;
+      const startDate = earliestLessonDate || pubDate;
+
       return {
         slug: course.id,
         kind: isFolderCourse ? 'folder' : 'collection',
@@ -183,6 +224,8 @@ export async function getAllCourses(): Promise<ResolvedCourse[]> {
         level: course.data.level,
         summary,
         accent: course.data.accent,
+        pubDate,
+        startDate,
         order: course.data.order,
         entry: course,
         lessons: resolvedLessons,

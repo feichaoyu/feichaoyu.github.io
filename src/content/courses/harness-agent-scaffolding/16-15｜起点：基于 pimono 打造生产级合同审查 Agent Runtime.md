@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-05
+---
+
 # 15｜起点：基于 pimono 打造生产级合同审查 Agent Runtime
 
 ![头图](./images/16-cover.webp)

@@ -1,3 +1,7 @@
+---
+pubDate: 2025-07-11
+---
+
 # 16｜双剑合璧：MCP和A2A联合构建智能Agents系统
 
 ![头图](./images/17-cover.webp)

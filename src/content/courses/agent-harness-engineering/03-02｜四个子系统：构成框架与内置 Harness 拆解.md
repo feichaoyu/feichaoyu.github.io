@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-18
+---
+
 # 02｜四个子系统：构成框架与内置 Harness 拆解
 
 ![头图](./images/03-cover.webp)

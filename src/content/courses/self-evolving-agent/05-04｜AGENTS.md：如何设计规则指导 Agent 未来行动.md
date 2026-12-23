@@ -1,3 +1,7 @@
+---
+pubDate: 2026-09-25
+---
+
 # 04｜AGENTS.md：如何设计规则指导 Agent 未来行动
 
 ![头图](./images/05-cover.webp)

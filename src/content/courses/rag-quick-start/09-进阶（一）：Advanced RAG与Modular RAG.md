@@ -1,3 +1,7 @@
+---
+pubDate: 2024-09-13
+---
+
 # 09｜进阶（一）：Advanced RAG与Modular RAG
 
 ![头图](./images/09-cover.webp)

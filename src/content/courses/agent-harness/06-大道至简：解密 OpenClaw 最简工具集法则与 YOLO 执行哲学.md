@@ -1,3 +1,7 @@
+---
+pubDate: 2026-04-29
+---
+
 # 06｜大道至简：解密 OpenClaw 最简工具集法则与 YOLO 执行哲学
 
 ![头图](./images/06-cover.jpg)

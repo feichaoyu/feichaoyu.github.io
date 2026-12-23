@@ -1,3 +1,7 @@
+---
+pubDate: 2026-06-01
+---
+
 # 18｜成本与状态追踪：在 Harness 层拦截并记录 Token 消耗与执行耗时
 
 ![头图](./images/18-cover.jpg)

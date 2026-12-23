@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-26
+---
+
 # 11｜RBAC 挡不住 Agent：如何设计一个企业级 Agent 权限系统
 
 ![头图](./images/11-cover.webp)

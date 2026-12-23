@@ -1,3 +1,7 @@
+---
+pubDate: 2026-11-06
+---
+
 # 22｜SkillClaw（下）：怎样将演化后的 Skill 分发给其他 Agent？
 
 ![头图](./images/23-cover.webp)

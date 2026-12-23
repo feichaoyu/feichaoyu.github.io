@@ -1,3 +1,7 @@
+---
+pubDate: 2026-10-28
+---
+
 # 18｜业务 Eval：怎样用对照评测为 Skill 自进化把关？
 
 ![头图](./images/19-cover.webp)

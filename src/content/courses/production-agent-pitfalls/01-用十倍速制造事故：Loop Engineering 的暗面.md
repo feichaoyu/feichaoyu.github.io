@@ -1,3 +1,7 @@
+---
+pubDate: 2026-08-04
+---
+
 # 01｜用十倍速制造事故：Loop Engineering 的暗面
 
 ![头图](./images/01-cover.webp)
